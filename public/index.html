@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EmoGas Lab · PaO2 corretta & acido-base</title>
+<title>Pneumo · emogas, BPCO e asma</title>
 <meta name="description" content="PaO2 corretta per ipocapnia (Mays), P/F, gradiente A-a, compenso acido-base atteso, mappa di Davenport e archivio casi. PWA offline.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b3b3c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="EmoGas">
-<meta property="og:title" content="EmoGas Lab · PaO2 corretta & acido-base">
+<meta name="apple-mobile-web-app-title" content="Pneumo">
+<meta property="og:title" content="Pneumo · emogas, BPCO e asma">
 <meta property="og:description" content="Correggi la PaO2 per ipocapnia, classifica P/F e A-a, verifica il compenso atteso e colloca il paziente sulla mappa di Davenport.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icon-512.png">
@@ -50,7 +50,6 @@ nav a.on{color:var(--ink);background:var(--surface2);border-color:var(--line2)}
 .hact{display:flex;gap:6px}
 .iconbtn{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);cursor:pointer;font-size:15px;display:grid;place-items:center}
 .iconbtn:hover{border-color:var(--teal)}
-#installBtn{width:auto;padding:0 12px;font-size:12.5px;font-weight:800;background:var(--grad);color:#fff;border:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 12px;max-width:1060px;margin:0 auto}
 .chip{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--mut);display:flex;gap:6px;align-items:center}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -151,23 +150,23 @@ footer{margin-top:34px;padding:20px 0;border-top:1px solid var(--line);color:var
 @media(max-width:760px){.hbar{flex-wrap:wrap}.brand{flex:1}nav{order:3;width:100%;margin-left:0}section{scroll-margin-top:136px}.result .big{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
-<noscript><div class="noscript">EmoGas Lab richiede JavaScript per il calcolo live. Attivalo e ricarica la pagina.</div></noscript>
+<noscript><div class="noscript">Pneumo richiede JavaScript per il calcolo live. Attivalo e ricarica la pagina.</div></noscript>
 <header>
   <div class="hbar">
     <div class="logo" aria-hidden="true">O2</div>
-    <div class="brand">EmoGas Lab<small>PaO2 corretta · acido-base</small></div>
-    <nav id="nav" aria-label="Sezioni"><a href="#ossigeno" class="on">Ossigeno</a><a href="#acido-base">Acido-base</a><a href="#mappa">Mappa</a><a href="#archivio">Archivio</a><a href="#guida">Guida</a></nav>
-    <div class="hact"><button class="iconbtn" id="themeBtn" title="Tema chiaro/scuro" aria-label="Cambia tema">◐</button><button class="iconbtn" id="helpBtn" title="Aiuto installazione" aria-label="Aiuto installazione">?</button><button class="iconbtn" id="installBtn" hidden>⤓ Installa</button></div>
+    <div class="brand">Pneumo<small>Emogas · BPCO · Asma</small></div>
+    <nav id="nav" aria-label="Sezioni"><a href="#ossigeno" class="on" data-area="rep">Referto</a><a href="#acido-base" data-area="rep">Acido-base</a><a href="#terapia" data-area="rep">Terapia O2</a><a href="#mappa" data-area="rep">Mappa</a><a href="#archivio" data-area="rep">Archivio</a><a href="#ambulatorio" data-area="amb">BPCO · Asma</a><a href="#rubrica">Rubrica</a><a href="#guida">Guida</a></nav>
+    <div class="hact"><button class="iconbtn" id="themeBtn" title="Tema chiaro/scuro" aria-label="Cambia tema">◐</button></div>
   </div>
-  <div class="chips"><span class="chip" id="chipOxy"><span class="dot"></span>PaO2 corr <b>—</b></span><span class="chip" id="chipPf"><span class="dot"></span>P/F <b>—</b></span><span class="chip" id="chipAb"><span class="dot"></span>Disturbo <b>—</b></span></div>
+  <div class="chips" id="chipsRow"><span class="chip" id="chipOxy" data-area="rep"><span class="dot"></span>PaO2 corr <b>—</b></span><span class="chip" id="chipPf" data-area="rep"><span class="dot"></span>P/F <b>—</b></span><span class="chip" id="chipAb" data-area="rep"><span class="dot"></span>Disturbo <b>—</b></span></div>
 </header>
 <div class="wrap">
   <div class="warnbox" id="fileWarn"><b>Apertura in locale (file://).</b> Android/Chrome non può aggiungere alla Home un file locale: usa il deploy Vercel (https) oppure <code>npm run dev</code> in localhost, poi premi “Installa”.</div>
-  <div class="helpbox" id="helpBox"><b>Aggiungere alla Home:</b> Chrome/Android → menu ⋮ → “Aggiungi a schermata Home” / “Installa app”. Safari/iOS → Condividi → “Aggiungi a Home”. Funziona solo via https o localhost.</div>
-  <div class="hero reveal"><h1>Il referto emogasanalisi, <em>letto davvero.</em></h1><p>Correggi la PaO2 per ipocapnia (Mays), classifica il P/F e il gradiente A-a, verifica il compenso atteso e il disturbo misto, e colloca il paziente sulla mappa di Davenport. Tutto live, tutto offline.</p></div>
-  <section id="ossigeno"><div class="grid two">
+  <div class="hero reveal" data-area="rep"><h1>Il referto emogasanalisi, <em>letto davvero.</em></h1><p>Correggi la PaO2 per ipocapnia (Mays), classifica il P/F e il gradiente A-a, verifica il compenso atteso e il disturbo misto, e colloca il paziente sulla mappa di Davenport. Tutto live, tutto offline.</p></div>
+  <section id="ossigeno" data-area="rep"><div class="grid two">
     <div class="card reveal"><h2><span class="tag">Input</span> Referto emogasanalisi</h2><div class="sub">Un unico set di valori alimenta ossigenazione, acido-base, mappa e archivio.</div>
       <div class="row"><div><label for="in-ph">pH</label><input id="in-ph" type="number" inputmode="decimal" step="0.01" placeholder="7.40"></div><div><label for="in-paco2">PaCO2 (mmHg)</label><input id="in-paco2" type="number" inputmode="decimal" step="0.1" placeholder="40"></div></div>
       <div class="row"><div><label for="in-pao2">PaO2 (mmHg)</label><input id="in-pao2" type="number" inputmode="decimal" step="0.1" placeholder="95"></div><div><label for="in-hco3">HCO3⁻ (mmol/L)</label><input id="in-hco3" type="number" inputmode="decimal" step="0.1" placeholder="24"></div></div>
@@ -179,25 +178,28 @@ footer{margin-top:34px;padding:20px 0;border-top:1px solid var(--line);color:var
       <div class="result" id="oxBox"><div class="big" id="oxVal">—</div><div class="unit">mmHg</div><div class="status" id="oxStatus" aria-live="polite">Inserisci PaCO2 e PaO2</div><div class="pf" id="oxPf"></div><div class="pf" id="oxAa"></div></div>
     </div>
   </div></section>
-  <section id="acido-base"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Compenso</span> Equilibrio acido-base · disturbo primario e compenso atteso</h2><div class="sub">Regole: acidosi resp. acuta +1/10, cronica +4/10 · alcalosi resp. acuta −2/10, cronica −4/10 · metabolica → Winter / 0,7.</div>
+  <section id="acido-base" data-area="rep"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Compenso</span> Equilibrio acido-base · disturbo primario e compenso atteso</h2><div class="sub">Regole: acidosi resp. acuta +1/10, cronica +4/10 · alcalosi resp. acuta −2/10, cronica −4/10 · metabolica → Winter / 0,7.</div>
     <div class="result abx" id="abBox"><div class="abtitle" id="abTitle">Inserisci pH, HCO3⁻ e PaCO2</div><div class="abline" id="abExpected"></div><div class="abverdict" id="abVerdict" aria-live="polite"></div></div>
   </div></section>
-  <section id="mappa"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Davenport</span> Mappa acido-base interattiva</h2><div class="sub">Trascina il punto (o tocca la mappa, o usa le frecce da tastiera) per muovere pH e HCO3⁻: le isobare mostrano la PaCO2 corrispondente.</div>
+  <section id="mappa" data-area="rep"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Davenport</span> Mappa acido-base interattiva</h2><div class="sub">Trascina il punto (o tocca la mappa, o usa le frecce da tastiera) per muovere pH e HCO3⁻: le isobare mostrano la PaCO2 corrispondente.</div>
     <div class="mapbox"><svg id="map" viewBox="0 0 640 400" tabindex="0" role="img" aria-label="Mappa di Davenport: pH versus bicarbonati, con isobare di PaCO2"><defs><clipPath id="plotClip"><rect x="46" y="14" width="580" height="352"/></clipPath><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="mapZones" clip-path="url(#plotClip)"></g><g id="mapGrid"></g><g id="mapIsobars" clip-path="url(#plotClip)"></g><rect id="mapNormal" fill="none" stroke-dasharray="4 4" stroke-width="1.5"/><g id="mapLabels"></g><g id="mapPointG" filter="url(#glow)" style="display:none"><line id="mapVx" stroke-width="1" stroke-dasharray="3 3"/><line id="mapHy" stroke-width="1" stroke-dasharray="3 3"/><circle id="mapPoint" r="7" stroke="#fff" stroke-width="2"/></g></svg></div>
     <div class="mapread"><span id="mapRead">pH — · HCO3⁻ —</span><span id="mapIso">isobara PaCO2 ≈ —</span></div>
     <div class="legend"><span><i style="background:var(--red)"></i>Acidosi</span><span><i style="background:var(--blue)"></i>Alcalosi</span><span><i style="background:var(--magenta)"></i>Misto</span><span><i style="background:var(--green)"></i>Normale</span><span><i style="background:var(--line2)"></i>Isobare PaCO2 20/40/60/80</span></div>
   </div></section>
-  <section id="archivio"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Casi</span> Archivio emogasanalisi</h2><div class="sub" id="archCount">—</div>
+  <section id="archivio" data-area="rep"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Casi</span> Archivio emogasanalisi</h2><div class="sub" id="archCount">—</div>
     <div class="archtools"><input type="search" id="archSearch" placeholder="Cerca caso…" aria-label="Cerca caso"><select id="archFilter" aria-label="Filtra per disturbo"><option value="tutti">Tutti</option><option value="acidosi">Acidosi</option><option value="alcalosi">Alcalosi</option><option value="misto">Misti</option><option value="normale">Normali</option></select><select id="archSort" aria-label="Ordina"><option value="recenti">Più recenti</option><option value="vecchi">Più vecchi</option><option value="nome">Nome A–Z</option><option value="ph">pH crescente</option><option value="manuale">Ordine manuale</option></select><select id="archView" aria-label="Viste salvate"><option value="">Viste…</option></select><button class="btn" id="viewSaveBtn" title="Salva vista corrente">☆ Vista</button></div>
     <div class="bulkbar" id="bulkBar"><span id="bulkCount">0 selezionati</span><button class="btn danger" id="bulkDel">Elimina</button><button class="btn ghost" id="bulkClear">Annulla selezione</button></div>
     <ul class="cases" id="archList"></ul><div class="empty" id="archEmpty" style="display:none">Nessun caso corrisponde alla vista corrente.</div>
     <div class="btnrow"><button class="btn" id="exportBtn">⤓ Esporta JSON</button><button class="btn" id="importBtn">⤒ Importa JSON</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
   </div></section>
+  <section id="terapia" data-area="rep"></section>
+  <section id="ambulatorio" data-area="amb"></section>
+  <section id="rubrica"></section>
   <section id="guida"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Reference</span> Formule, regole e fonti</h2>
     <table><tr><th>Disturbo</th><th>Compenso atteso</th><th>Range</th></tr><tr><td>Acidosi metabolica</td><td>PaCO2 = 1,5 × HCO3⁻ + 8 (Winter)</td><td>± 2</td></tr><tr><td>Alcalosi metabolica</td><td>PaCO2 = 40 + 0,7 × (HCO3⁻ − 24)</td><td>± 2 · max ~55</td></tr><tr><td>Acidosi respiratoria acuta</td><td>HCO3⁻ = 24 + 0,1 × (PaCO2 − 40)</td><td>± 2</td></tr><tr><td>Acidosi respiratoria cronica</td><td>HCO3⁻ = 24 + 0,4 × (PaCO2 − 40)</td><td>± 3</td></tr><tr><td>Alcalosi respiratoria acuta</td><td>HCO3⁻ = 24 − 0,2 × (40 − PaCO2)</td><td>± 2</td></tr><tr><td>Alcalosi respiratoria cronica</td><td>HCO3⁻ = 24 − 0,4 × (40 − PaCO2)</td><td>± 2</td></tr></table>
     <ul class="note"><li>Mnemonico “1–2–4–4”: acuto 1 (acidosi) / 2 (alcalosi); cronico 4 per entrambe (alcuni testi 3,5 acidosi / 5 alcalosi).</li><li>Limiti: acidosi resp. acuta HCO3⁻ raramente &gt;30, cronica &gt;45; alcalosi resp. acuta HCO3⁻ raramente &lt;18, cronica &lt;12–15.</li><li>Mays: assume PaCO2 = PACO2 e quoziente respiratorio 0,6; si applica solo con PaCO2 &lt; 40 mmHg.</li><li>P/F (Berlin): &gt;400 normale · 300–400 lieve · 200–300 ARDS lieve · 100–200 moderata · &lt;100 grave.</li><li>Gradiente A-a: PAO2 = FiO2 × (760 − 47) − PaCO2 / 0,8; gradiente = PAO2 − PaO2.</li><li>Fonti: UpToDate (acid-base disorders); StatPearls/NCBI; LITFL; Narins &amp; Emmett, Medicine 1983; Berlin Definition, JAMA 2012.</li><li><b>Strumento di supporto didattico: non sostituisce il giudizio clinico.</b></li></ul>
   </div></section>
-  <footer>EmoGas Lab v1.0.0 · PWA single-page · i casi restano sul tuo dispositivo (localStorage). Nessun dato inviato a server.</footer>
+  <footer>Pneumo v1.2.0 · PWA single-page · i casi restano sul tuo dispositivo (localStorage). Nessun dato inviato a server.</footer>
 </div>
 <div id="scrim"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-label="Dettaglio caso"><div class="dwhead"><h3 id="dwTitle">Caso</h3><button class="iconbtn" id="dwClose" aria-label="Chiudi dettaglio">✕</button></div><div class="dwbody" id="dwBody"></div><div class="dwfoot"><button class="btn primary" id="dwLoad">Carica nel calcolatore</button><button class="btn" id="dwDup">Duplica</button><button class="btn" id="dwCopy">Copia</button><button class="btn danger" id="dwDel">Elimina</button></div></aside>
@@ -278,19 +280,14 @@ $("importFile").addEventListener("change",e=>{const file=e.target.files[0];if(!f
 function applyTheme(){document.documentElement.dataset.theme=state.theme;document.querySelector("meta[name=theme-color]").content=state.theme==="dark"?"#0b3b3c":"#f3f1ea";}
 $("themeBtn").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";applyTheme();persist();};
 if(["file:","content:","data:"].includes(location.protocol))$("fileWarn").style.display="block";
-let deferred=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false;});
-window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;toast("Installata ✔",false);});
-$("installBtn").onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice;if(r.outcome==="accepted")$("installBtn").hidden=true;deferred=null;}else{$("helpBox").style.display=$("helpBox").style.display==="block"?"none":"block";}};
-$("helpBtn").onclick=()=>{$("helpBox").style.display=$("helpBox").style.display==="block"?"none":"block";};
-if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)$("installBtn").hidden=true;
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
 const navLinks=[...document.querySelectorAll("#nav a")];
 const secIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));}});},{rootMargin:"-40% 0px -55% 0px"});
-["ossigeno","acido-base","mappa","archivio","guida"].forEach(id=>secIO.observe($(id)));
+["ossigeno","acido-base","terapia","mappa","archivio","ambulatorio","rubrica","guida"].forEach(id=>secIO.observe($(id)));
 const revIO=new IntersectionObserver(es=>{es.forEach((en,i)=>{if(en.isIntersecting){en.target.style.transitionDelay=(i*60)+"ms";en.target.classList.add("in");revIO.unobserve(en.target);}});},{threshold:.1});
 document.querySelectorAll(".reveal").forEach(el=>revIO.observe(el));
 restore();applyTheme();syncInputs();document.querySelectorAll("#durSeg .segbtn").forEach(x=>x.classList.toggle("on",x.dataset.dur===state.dur));$("archSearch").value=state.view.q;$("archFilter").value=state.view.filter;$("archSort").value=state.view.sort;buildMap();renderClinical();renderArchive();updateSaveBtn();
 </script>
+<script src="extra.js"></script>
 </body>
 </html>

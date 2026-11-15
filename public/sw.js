@@ -1,6 +1,6 @@
-const VERSION = "emogas-v1.0.0";
+const VERSION = "pneumo-v1.2.0";
 const ROOT = new URL("./", self.location).href;
-const SHELL = [ROOT, ROOT + "index.html", ROOT + "manifest.webmanifest", ROOT + "icon.svg", ROOT + "icon-192.png", ROOT + "icon-512.png", ROOT + "icon-maskable-512.png", ROOT + "apple-touch-icon.png"];
+const SHELL = [ROOT, ROOT + "index.html", ROOT + "manifest.webmanifest", ROOT + "extra.js", ROOT + "extra.css", ROOT + "icon.svg", ROOT + "icon-192.png", ROOT + "icon-512.png", ROOT + "icon-maskable-512.png", ROOT + "apple-touch-icon.png"];
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

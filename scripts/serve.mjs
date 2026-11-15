@@ -28,4 +28,4 @@ createServer(async (req, res) => {
     if (file.endsWith("sw.js")) headers["Service-Worker-Allowed"] = "/";
     res.writeHead(status, headers); res.end(data);
   } catch { res.writeHead(500).end("Errore interno"); }
-}).listen(port, () => console.log("EmoGas Lab → http://localhost:" + port));
+}).listen(port, () => console.log("Pneumo → http://localhost:" + port));

@@ -1,7 +1,7 @@
 {
-  "name": "EmoGas Lab — PaO2 corretta & acido-base",
-  "short_name": "EmoGas",
-  "description": "PaO2 corretta per ipocapnia (Mays), rapporto P/F, gradiente A-a, compenso acido-base atteso, mappa di Davenport e archivio casi.",
+  "name": "Pneumo",
+  "short_name": "Pneumo",
+  "description": "Emogasanalisi, terapia respiratoria, BPCO (GOLD 2026), asma (GINA 2026) e rubrica dei reparti.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

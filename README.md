@@ -1,4 +1,4 @@
-# EmoGas Lab
+# Pneumo
 
 PWA statica single-page per l’interpretazione dell’emogasanalisi:
 
@@ -19,6 +19,14 @@ scripts/           # build icone PNG + server statico di sviluppo
 vercel.json        # configurazione deploy Vercel
 ```
 
+## Sezioni
+
+- **Reparto**: Ossigeno, Acido-base, **Terapia O2** (target SpO2, dispositivi e flussi, NIV/alto flusso in base ai valori emogas), Mappa, Archivio.
+- **Ambulatorio**: **BPCO** (GOLD 2026: diagnosi, grado, gruppo ABE, terapia iniziale e di follow-up, ossigeno domiciliare) e **Asma** (GINA 2026: diagnosi, controllo, step, asma grave).
+- **Rubrica**: numeri interni dei reparti, salvati solo sul dispositivo (esporta/importa JSON).
+
+Strumento di studio e consultazione: non sostituisce il giudizio clinico né i protocolli locali. Non inserire dati identificativi dei pazienti.
+
 ## Sviluppo locale (Node ≥ 18, zero dipendenze)
 
 ```bash
@@ -33,7 +41,7 @@ npm run dev     # http://localhost:3000
 ```bash
 git init
 git add .
-git commit -m "EmoGas Lab v1.0.0"
+git commit -m "Pneumo v1.2.0"
 git branch -M main
 git remote add origin https://github.com/<utente>/emogas-lab.git
 git push -u origin main
@@ -53,7 +61,7 @@ Le icone PNG sono già incluse in `public/`; `npm run build` le rigenera se modi
 
 ## Fonti cliniche
 
-UpToDate (acid-base disorders); StatPearls/NCBI; LITFL; Narins & Emmett, *Medicine* 1983; Berlin Definition, *JAMA* 2012.
+UpToDate (acid-base disorders); StatPearls/NCBI; LITFL; Narins & Emmett, *Medicine* 1983; Berlin Definition, *JAMA* 2012; GOLD Report 2026; GINA Report 2026; BTS Guideline for oxygen use in adults (2017); ERS Clinical Practice Guidelines (NIV/HFNC).
 
 ## Licenza
 
