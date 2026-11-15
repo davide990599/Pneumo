@@ -1,0 +1,15 @@
+{
+  "name": "emogas-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EmoGas Lab — PaO2 corretta per ipocapnia (Mays), P/F, gradiente A-a, compenso acido-base atteso, mappa di Davenport e archivio casi. Single-page PWA statica.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/generate-icons.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

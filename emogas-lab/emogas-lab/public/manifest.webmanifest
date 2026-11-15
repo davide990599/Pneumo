@@ -1,0 +1,26 @@
+{
+  "name": "EmoGas Lab — PaO2 corretta & acido-base",
+  "short_name": "EmoGas",
+  "description": "PaO2 corretta per ipocapnia (Mays), rapporto P/F, gradiente A-a, compenso acido-base atteso, mappa di Davenport e archivio casi.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "lang": "it",
+  "dir": "ltr",
+  "background_color": "#070d12",
+  "theme_color": "#0b3b3c",
+  "categories": ["medical", "health", "utilities", "education"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuovo referto", "short_name": "Referto", "url": "./#ossigeno", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Archivio casi", "short_name": "Archivio", "url": "./#archivio", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

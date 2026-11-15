@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EmoGas Lab · PaO2 corretta & acido-base</title>
+<meta name="description" content="PaO2 corretta per ipocapnia (Mays), P/F, gradiente A-a, compenso acido-base atteso, mappa di Davenport e archivio casi. PWA offline.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b3b3c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EmoGas">
+<meta property="og:title" content="EmoGas Lab · PaO2 corretta & acido-base">
+<meta property="og:description" content="Correggi la PaO2 per ipocapnia, classifica P/F e A-a, verifica il compenso atteso e colloca il paziente sulla mappa di Davenport.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg0:#070d12;--bg1:#0b141b;--surface:#101c25;--surface2:#15242e;--overlay:rgba(10,18,25,.94);--scrim:rgba(3,7,11,.72);--ink:#eaf4f4;--mut:#9db4bb;--line:#1e3540;--line2:#2a4a58;--teal:#14b8a6;--teal-deep:#0f766e;--petrol:#0b3b3c;--red:#ff5468;--blue:#3fa9ff;--green:#7ede63;--amber:#ffb020;--magenta:#e879f9;--ok:#7ede63;--warn:#ffb020;--danger:#ff5468;--info:#3fa9ff;--mix:#e879f9;--grad:linear-gradient(120deg,var(--teal),var(--blue));--shadow:0 10px 34px rgba(0,0,0,.42);--r:16px}
+[data-theme="light"]{--bg0:#f3f1ea;--bg1:#eceade;--surface:#fbfaf5;--surface2:#f1efe6;--overlay:rgba(251,250,245,.96);--scrim:rgba(30,40,45,.45);--ink:#12242b;--mut:#5b7280;--line:#d8d4c6;--line2:#c2bda9;--teal:#0f766e;--teal-deep:#0b5d57;--petrol:#d7e8e4;--red:#d92d43;--blue:#0b6bcb;--green:#1a7f37;--amber:#b45309;--magenta:#a21caf;--ok:#1a7f37;--warn:#b45309;--danger:#d92d43;--info:#0b6bcb;--mix:#a21caf;--shadow:0 10px 30px rgba(60,60,40,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg0);color:var(--ink);min-height:100vh;line-height:1.45;padding-bottom:70px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(38% 30% at 18% 12%,rgba(20,184,166,.20),transparent 70%),radial-gradient(30% 26% at 84% 18%,rgba(63,169,255,.16),transparent 70%),radial-gradient(34% 30% at 70% 86%,rgba(255,84,104,.12),transparent 70%),radial-gradient(26% 24% at 12% 78%,rgba(232,121,249,.10),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
+[data-theme="light"] body::before{opacity:.5}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) rotate(-1deg)}to{transform:translate3d(2%,2%,0) rotate(1deg)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--teal-deep);border-radius:8px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:var(--teal)}
+*{scrollbar-width:thin;scrollbar-color:var(--teal-deep) var(--bg1)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+section{scroll-margin-top:96px}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--overlay);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1060px;margin:0 auto}
+.logo{width:38px;height:38px;flex:none;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:0 0 0 1px var(--line2),0 4px 14px rgba(20,184,166,.35)}
+.brand{font-weight:800;font-size:16px;letter-spacing:.2px}
+.brand small{display:block;font-weight:600;font-size:11px;color:var(--mut)}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;padding:4px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mut);font-size:13px;font-weight:700;padding:7px 11px;border-radius:9px;border:1px solid transparent}
+nav a.on{color:var(--ink);background:var(--surface2);border-color:var(--line2)}
+.hact{display:flex;gap:6px}
+.iconbtn{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink);cursor:pointer;font-size:15px;display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--teal)}
+#installBtn{width:auto;padding:0 12px;font-size:12.5px;font-weight:800;background:var(--grad);color:#fff;border:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px 12px;max-width:1060px;margin:0 auto}
+.chip{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--mut);display:flex;gap:6px;align-items:center}
+.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.chip.t-ok .dot{background:var(--ok)}.chip.t-warn .dot{background:var(--warn)}.chip.t-danger .dot{background:var(--danger)}.chip.t-info .dot{background:var(--info)}.chip.t-mix .dot{background:var(--mix)}
+.hero{padding:34px 0 8px}
+.hero h1{font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:-.5px;line-height:1.1}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:640px;margin-top:10px;font-size:14.5px}
+.grid{display:grid;gap:16px;margin-top:20px}
+@media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.card h2 .tag{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--teal);border:1px solid var(--line2);padding:3px 7px;border-radius:999px}
+.card .sub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.formula{font-size:12.5px;color:var(--mut);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+input[type=number],input[type=text],input[type=search],select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:10px;outline:none;background:var(--bg1);color:var(--ink);font-variant-numeric:tabular-nums}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,184,166,.18)}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;cursor:pointer}
+.btn{font-size:13.5px;font-weight:800;padding:10px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);color:var(--ink)}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--grad);color:#fff;border:none}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn.ghost{background:transparent}
+.seg{display:flex;background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-top:10px}
+.segbtn{flex:1;background:transparent;color:var(--mut);font-size:12.5px;font-weight:800;padding:8px;border-radius:8px;border:none}
+.segbtn.on{background:var(--surface2);color:var(--teal);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.result{border-radius:var(--r);padding:18px;text-align:center;margin-top:14px;border:1px solid var(--line2);background:linear-gradient(160deg,var(--petrol),var(--surface2));position:relative;overflow:hidden}
+.result::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 0%,rgba(20,184,166,.18),transparent 70%);pointer-events:none}
+.result .big{font-size:46px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.result .unit{font-size:13px;color:var(--mut);font-weight:700}
+.result .status{font-size:12.5px;margin-top:8px;color:var(--mut)}
+.result.na{background:var(--surface2)}
+.result.na .big{color:var(--mut)}
+.pf{font-size:13px;margin-top:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px;display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+[data-theme="light"] .pf{background:rgba(0,0,0,.04)}
+.badge{font-size:11px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid}
+.t-ok{color:var(--ok);border-color:var(--ok)}.t-warn{color:var(--warn);border-color:var(--warn)}.t-danger{color:var(--danger);border-color:var(--danger)}.t-info{color:var(--info);border-color:var(--info)}.t-mix{color:var(--mix);border-color:var(--mix)}.t-mut{color:var(--mut);border-color:var(--line2)}
+.abx{text-align:left;background:var(--surface2)}
+.abtitle{font-size:17px;font-weight:900;text-align:center;letter-spacing:.2px}
+.abline{font-size:13px;margin-top:10px;background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:none;font-variant-numeric:tabular-nums}
+.abverdict{font-size:13px;font-weight:800;margin-top:10px;text-align:center}
+.mapbox{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:12px}
+svg#map{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;border-radius:8px}
+.mapread{font-size:12.5px;color:var(--mut);margin-top:8px;font-variant-numeric:tabular-nums;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:8px}
+.legend span{display:flex;gap:5px;align-items:center}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.archtools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.archtools input[type=search]{flex:2;min-width:160px}
+.archtools select{flex:1;min-width:120px}
+.bulkbar{display:none;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.bulkbar.on{display:flex}
+ul.cases{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;padding-right:4px}
+li.case{display:flex;align-items:center;gap:8px;background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:8px 10px;transition:border-color .15s,transform .15s}
+li.case:hover{border-color:var(--line2)}
+li.case.dragging{opacity:.55;border-color:var(--teal);transform:scale(.99)}
+li.case.selected{border-color:var(--teal);box-shadow:0 0 0 2px rgba(20,184,166,.2)}
+.grip{cursor:grab;color:var(--mut);font-size:15px;padding:4px;touch-action:none;user-select:none}
+.sel{width:16px;height:16px;accent-color:var(--teal);flex:none}
+.case-main{flex:1;min-width:0;text-align:left;background:none;border:none;color:var(--ink);display:flex;flex-direction:column;gap:3px;padding:2px}
+.case-name{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case-meta{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.case-chips{display:flex;gap:5px;flex-wrap:wrap}
+.mini{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:1px solid var(--line2);color:var(--mut)}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:26px 10px;border:1px dashed var(--line2);border-radius:12px}
+#scrim{position:fixed;inset:0;background:var(--scrim);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--overlay);backdrop-filter:blur(16px);border-left:1px solid var(--line2);z-index:90;transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+.dwhead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dwhead h3{font-size:15px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dwbody{padding:16px;overflow-y:auto;flex:1}
+.dwgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.dwcell{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.dwcell b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.dwcell span{font-size:10.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.dwfoot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:1px solid var(--line2);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;max-width:380px;width:calc(100% - 40px);box-shadow:var(--shadow)}
+dialog::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
+dialog h3{font-size:15px;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:100;background:var(--surface2);border:1px solid var(--line2);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toastUndo{background:none;border:none;color:var(--teal);font-weight:900;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left}
+th{background:var(--surface2);font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+ul.note{font-size:12.5px;color:var(--mut);padding-left:18px;line-height:1.6;margin-top:10px}
+.warnbox{background:rgba(255,176,32,.1);border:1px solid var(--warn);border-radius:12px;padding:12px;font-size:13px;margin:14px 0;display:none}
+.helpbox{background:rgba(63,169,255,.1);border:1px solid var(--info);border-radius:12px;padding:12px;font-size:13px;margin:14px 0;display:none}
+footer{margin-top:34px;padding:20px 0;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+.reveal{opacity:0;transform:translateY(16px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+.noscript{margin:16px;padding:14px;border:1px solid var(--warn);border-radius:12px;background:rgba(255,176,32,.1);font-size:14px}
+@media(max-width:760px){.hbar{flex-wrap:wrap}.brand{flex:1}nav{order:3;width:100%;margin-left:0}section{scroll-margin-top:136px}.result .big{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<noscript><div class="noscript">EmoGas Lab richiede JavaScript per il calcolo live. Attivalo e ricarica la pagina.</div></noscript>
+<header>
+  <div class="hbar">
+    <div class="logo" aria-hidden="true">O2</div>
+    <div class="brand">EmoGas Lab<small>PaO2 corretta · acido-base</small></div>
+    <nav id="nav" aria-label="Sezioni"><a href="#ossigeno" class="on">Ossigeno</a><a href="#acido-base">Acido-base</a><a href="#mappa">Mappa</a><a href="#archivio">Archivio</a><a href="#guida">Guida</a></nav>
+    <div class="hact"><button class="iconbtn" id="themeBtn" title="Tema chiaro/scuro" aria-label="Cambia tema">◐</button><button class="iconbtn" id="helpBtn" title="Aiuto installazione" aria-label="Aiuto installazione">?</button><button class="iconbtn" id="installBtn" hidden>⤓ Installa</button></div>
+  </div>
+  <div class="chips"><span class="chip" id="chipOxy"><span class="dot"></span>PaO2 corr <b>—</b></span><span class="chip" id="chipPf"><span class="dot"></span>P/F <b>—</b></span><span class="chip" id="chipAb"><span class="dot"></span>Disturbo <b>—</b></span></div>
+</header>
+<div class="wrap">
+  <div class="warnbox" id="fileWarn"><b>Apertura in locale (file://).</b> Android/Chrome non può aggiungere alla Home un file locale: usa il deploy Vercel (https) oppure <code>npm run dev</code> in localhost, poi premi “Installa”.</div>
+  <div class="helpbox" id="helpBox"><b>Aggiungere alla Home:</b> Chrome/Android → menu ⋮ → “Aggiungi a schermata Home” / “Installa app”. Safari/iOS → Condividi → “Aggiungi a Home”. Funziona solo via https o localhost.</div>
+  <div class="hero reveal"><h1>Il referto emogasanalisi, <em>letto davvero.</em></h1><p>Correggi la PaO2 per ipocapnia (Mays), classifica il P/F e il gradiente A-a, verifica il compenso atteso e il disturbo misto, e colloca il paziente sulla mappa di Davenport. Tutto live, tutto offline.</p></div>
+  <section id="ossigeno"><div class="grid two">
+    <div class="card reveal"><h2><span class="tag">Input</span> Referto emogasanalisi</h2><div class="sub">Un unico set di valori alimenta ossigenazione, acido-base, mappa e archivio.</div>
+      <div class="row"><div><label for="in-ph">pH</label><input id="in-ph" type="number" inputmode="decimal" step="0.01" placeholder="7.40"></div><div><label for="in-paco2">PaCO2 (mmHg)</label><input id="in-paco2" type="number" inputmode="decimal" step="0.1" placeholder="40"></div></div>
+      <div class="row"><div><label for="in-pao2">PaO2 (mmHg)</label><input id="in-pao2" type="number" inputmode="decimal" step="0.1" placeholder="95"></div><div><label for="in-hco3">HCO3⁻ (mmol/L)</label><input id="in-hco3" type="number" inputmode="decimal" step="0.1" placeholder="24"></div></div>
+      <label for="in-fio2">FiO2 — % o frazione (21 = aria ambiente)</label><input id="in-fio2" type="number" inputmode="decimal" step="0.1" placeholder="21 oppure 0.21">
+      <div class="seg" id="durSeg" role="group" aria-label="Durata del disturbo respiratorio"><button type="button" class="segbtn on" data-dur="acuto">Acuto</button><button type="button" class="segbtn" data-dur="cronico">Cronico (&gt;24–48 h)</button></div>
+      <div class="btnrow"><button class="btn primary" id="saveBtn">＋ Salva caso</button><button class="btn" id="copyBtn">⧉ Copia referto</button><button class="btn ghost" id="resetBtn">Azzera</button></div>
+    </div>
+    <div class="card reveal"><h2><span class="tag">Mays</span> PaO2 corretta per ipocapnia</h2><div class="formula">PaO2 corretta = 1,66 × PaCO2 + PaO2 − 66,4 · solo con PaCO2 &lt; 40</div>
+      <div class="result" id="oxBox"><div class="big" id="oxVal">—</div><div class="unit">mmHg</div><div class="status" id="oxStatus" aria-live="polite">Inserisci PaCO2 e PaO2</div><div class="pf" id="oxPf"></div><div class="pf" id="oxAa"></div></div>
+    </div>
+  </div></section>
+  <section id="acido-base"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Compenso</span> Equilibrio acido-base · disturbo primario e compenso atteso</h2><div class="sub">Regole: acidosi resp. acuta +1/10, cronica +4/10 · alcalosi resp. acuta −2/10, cronica −4/10 · metabolica → Winter / 0,7.</div>
+    <div class="result abx" id="abBox"><div class="abtitle" id="abTitle">Inserisci pH, HCO3⁻ e PaCO2</div><div class="abline" id="abExpected"></div><div class="abverdict" id="abVerdict" aria-live="polite"></div></div>
+  </div></section>
+  <section id="mappa"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Davenport</span> Mappa acido-base interattiva</h2><div class="sub">Trascina il punto (o tocca la mappa, o usa le frecce da tastiera) per muovere pH e HCO3⁻: le isobare mostrano la PaCO2 corrispondente.</div>
+    <div class="mapbox"><svg id="map" viewBox="0 0 640 400" tabindex="0" role="img" aria-label="Mappa di Davenport: pH versus bicarbonati, con isobare di PaCO2"><defs><clipPath id="plotClip"><rect x="46" y="14" width="580" height="352"/></clipPath><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="mapZones" clip-path="url(#plotClip)"></g><g id="mapGrid"></g><g id="mapIsobars" clip-path="url(#plotClip)"></g><rect id="mapNormal" fill="none" stroke-dasharray="4 4" stroke-width="1.5"/><g id="mapLabels"></g><g id="mapPointG" filter="url(#glow)" style="display:none"><line id="mapVx" stroke-width="1" stroke-dasharray="3 3"/><line id="mapHy" stroke-width="1" stroke-dasharray="3 3"/><circle id="mapPoint" r="7" stroke="#fff" stroke-width="2"/></g></svg></div>
+    <div class="mapread"><span id="mapRead">pH — · HCO3⁻ —</span><span id="mapIso">isobara PaCO2 ≈ —</span></div>
+    <div class="legend"><span><i style="background:var(--red)"></i>Acidosi</span><span><i style="background:var(--blue)"></i>Alcalosi</span><span><i style="background:var(--magenta)"></i>Misto</span><span><i style="background:var(--green)"></i>Normale</span><span><i style="background:var(--line2)"></i>Isobare PaCO2 20/40/60/80</span></div>
+  </div></section>
+  <section id="archivio"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Casi</span> Archivio emogasanalisi</h2><div class="sub" id="archCount">—</div>
+    <div class="archtools"><input type="search" id="archSearch" placeholder="Cerca caso…" aria-label="Cerca caso"><select id="archFilter" aria-label="Filtra per disturbo"><option value="tutti">Tutti</option><option value="acidosi">Acidosi</option><option value="alcalosi">Alcalosi</option><option value="misto">Misti</option><option value="normale">Normali</option></select><select id="archSort" aria-label="Ordina"><option value="recenti">Più recenti</option><option value="vecchi">Più vecchi</option><option value="nome">Nome A–Z</option><option value="ph">pH crescente</option><option value="manuale">Ordine manuale</option></select><select id="archView" aria-label="Viste salvate"><option value="">Viste…</option></select><button class="btn" id="viewSaveBtn" title="Salva vista corrente">☆ Vista</button></div>
+    <div class="bulkbar" id="bulkBar"><span id="bulkCount">0 selezionati</span><button class="btn danger" id="bulkDel">Elimina</button><button class="btn ghost" id="bulkClear">Annulla selezione</button></div>
+    <ul class="cases" id="archList"></ul><div class="empty" id="archEmpty" style="display:none">Nessun caso corrisponde alla vista corrente.</div>
+    <div class="btnrow"><button class="btn" id="exportBtn">⤓ Esporta JSON</button><button class="btn" id="importBtn">⤒ Importa JSON</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  </div></section>
+  <section id="guida"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Reference</span> Formule, regole e fonti</h2>
+    <table><tr><th>Disturbo</th><th>Compenso atteso</th><th>Range</th></tr><tr><td>Acidosi metabolica</td><td>PaCO2 = 1,5 × HCO3⁻ + 8 (Winter)</td><td>± 2</td></tr><tr><td>Alcalosi metabolica</td><td>PaCO2 = 40 + 0,7 × (HCO3⁻ − 24)</td><td>± 2 · max ~55</td></tr><tr><td>Acidosi respiratoria acuta</td><td>HCO3⁻ = 24 + 0,1 × (PaCO2 − 40)</td><td>± 2</td></tr><tr><td>Acidosi respiratoria cronica</td><td>HCO3⁻ = 24 + 0,4 × (PaCO2 − 40)</td><td>± 3</td></tr><tr><td>Alcalosi respiratoria acuta</td><td>HCO3⁻ = 24 − 0,2 × (40 − PaCO2)</td><td>± 2</td></tr><tr><td>Alcalosi respiratoria cronica</td><td>HCO3⁻ = 24 − 0,4 × (40 − PaCO2)</td><td>± 2</td></tr></table>
+    <ul class="note"><li>Mnemonico “1–2–4–4”: acuto 1 (acidosi) / 2 (alcalosi); cronico 4 per entrambe (alcuni testi 3,5 acidosi / 5 alcalosi).</li><li>Limiti: acidosi resp. acuta HCO3⁻ raramente &gt;30, cronica &gt;45; alcalosi resp. acuta HCO3⁻ raramente &lt;18, cronica &lt;12–15.</li><li>Mays: assume PaCO2 = PACO2 e quoziente respiratorio 0,6; si applica solo con PaCO2 &lt; 40 mmHg.</li><li>P/F (Berlin): &gt;400 normale · 300–400 lieve · 200–300 ARDS lieve · 100–200 moderata · &lt;100 grave.</li><li>Gradiente A-a: PAO2 = FiO2 × (760 − 47) − PaCO2 / 0,8; gradiente = PAO2 − PaO2.</li><li>Fonti: UpToDate (acid-base disorders); StatPearls/NCBI; LITFL; Narins &amp; Emmett, Medicine 1983; Berlin Definition, JAMA 2012.</li><li><b>Strumento di supporto didattico: non sostituisce il giudizio clinico.</b></li></ul>
+  </div></section>
+  <footer>EmoGas Lab v1.0.0 · PWA single-page · i casi restano sul tuo dispositivo (localStorage). Nessun dato inviato a server.</footer>
+</div>
+<div id="scrim"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="Dettaglio caso"><div class="dwhead"><h3 id="dwTitle">Caso</h3><button class="iconbtn" id="dwClose" aria-label="Chiudi dettaglio">✕</button></div><div class="dwbody" id="dwBody"></div><div class="dwfoot"><button class="btn primary" id="dwLoad">Carica nel calcolatore</button><button class="btn" id="dwDup">Duplica</button><button class="btn" id="dwCopy">Copia</button><button class="btn danger" id="dwDel">Elimina</button></div></aside>
+<dialog id="saveDlg" aria-labelledby="saveTitle"><h3 id="saveTitle">Salva caso</h3><label for="saveName">Nome del caso</label><input type="text" id="saveName" placeholder="es. BPCO riacutizzato"><div class="btnrow"><button class="btn primary" id="saveConfirm">Salva</button><button class="btn ghost" id="saveCancel">Annulla</button></div></dialog>
+<dialog id="viewDlg" aria-labelledby="viewTitle"><h3 id="viewTitle">Salva vista corrente</h3><label for="viewName">Nome vista</label><input type="text" id="viewName" placeholder="es. Solo acidosi recenti"><div class="btnrow"><button class="btn primary" id="viewConfirm">Salva vista</button><button class="btn ghost" id="viewCancel">Annulla</button></div></dialog>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" hidden>Annulla</button></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="emogas.v1";
+const f=(n,d=1)=>n==null?"—":n.toLocaleString("it-IT",{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+let state={inputs:{ph:null,paco2:null,pao2:null,hco3:null,fio2:null},dur:"acuto",theme:"dark",loadedId:null,cases:[],views:[],view:{q:"",filter:"tutti",sort:"recenti"},selection:new Set(),drawerId:null,undo:null};
+function seed(){const t=Date.now();const mk=(name,ph,paco2,pao2,hco3,fio2,dur,ago)=>({id:uid(),name,ts:t-ago,dur,values:{ph,paco2,pao2,hco3,fio2}});return [mk("BPCO riacutizzato — cronico",7.34,62,58,33,28,"cronico",36e5*2),mk("Chetoacidosi diabetica",7.21,24,105,9.5,21,"acuto",36e5*7),mk("Iperventilazione da ansia",7.52,27,112,21.5,21,"acuto",36e5*26),mk("Polmonite · ARDS moderata",7.46,33,62,23,60,"acuto",36e5*49),mk("Vomito protratto — alcalosi met.",7.50,47,88,36,21,"acuto",36e5*73),mk("Misto: BPCO + diuretico",7.44,60,66,40,35,"cronico",36e5*98)];}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({inputs:state.inputs,dur:state.dur,theme:state.theme,loadedId:state.loadedId,cases:state.cases,views:state.views,view:state.view}));}catch(e){}}
+function restore(){try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);Object.assign(state,{inputs:d.inputs||state.inputs,dur:d.dur||"acuto",theme:d.theme||"dark",loadedId:d.loadedId||null,cases:Array.isArray(d.cases)?d.cases:seed(),views:d.views||[],view:d.view||state.view});}else state.cases=seed();}catch(e){state.cases=seed();}}
+function classifyPF(pf){if(pf>=400)return{label:"Normale",tone:"ok"};if(pf>=300)return{label:"Lieve alterazione",tone:"info"};if(pf>=200)return{label:"ARDS lieve",tone:"warn"};if(pf>=100)return{label:"ARDS moderata",tone:"danger"};return{label:"ARDS grave",tone:"danger"};}
+function acidBase(ph,hco3,paco2,dur){if(ph==null||hco3==null||paco2==null)return null;const acidemia=ph<7.35,alkalemia=ph>7.45;const metAcid=hco3<22,metAlk=hco3>26,respAcid=paco2>45,respAlk=paco2<35;let primary=null;if(acidemia)primary=metAcid?"acidosi metabolica":(respAcid?"acidosi respiratoria":null);else if(alkalemia)primary=metAlk?"alcalosi metabolica":(respAlk?"alcalosi respiratoria":null);else{if(metAcid&&respAlk)primary=ph<7.40?"acidosi metabolica":"alcalosi respiratoria";else if(metAlk&&respAcid)primary=ph<7.40?"acidosi respiratoria":"alcalosi metabolica";else if(metAcid)primary="acidosi metabolica";else if(metAlk)primary="alcalosi metabolica";else if(respAcid)primary="acidosi respiratoria";else if(respAlk)primary="alcalosi respiratoria";else return{primary:null,compensated:true,tone:"ok",verdict:"Valori nei limiti: nessun disturbo primario evidente",mixed:false};}if(!primary)return{primary:null,tone:"warn",verdict:"Pattern non coerente: ricontrolla i dati",mixed:false};const compensated=!acidemia&&!alkalemia;let exp,lo,hi,unit,measured,kind,label,formula;if(primary==="acidosi metabolica"){exp=1.5*hco3+8;lo=exp-2;hi=exp+2;unit="mmHg";measured=paco2;kind="resp";label="PaCO2 attesa (Winter)";formula="1,5 × "+f(hco3)+" + 8";}else if(primary==="alcalosi metabolica"){exp=Math.min(55,40+0.7*(hco3-24));lo=exp-2;hi=exp+2;unit="mmHg";measured=paco2;kind="resp";label="PaCO2 attesa";formula="40 + 0,7 × ("+f(hco3)+" − 24)";}else if(primary==="acidosi respiratoria"){const k=dur==="acuto"?0.1:0.4,r=dur==="acuto"?2:3;exp=24+k*(paco2-40);lo=exp-r;hi=exp+r;unit="mmol/L";measured=hco3;kind="met";label="HCO3⁻ atteso ("+dur+")";formula="24 + "+(k===0.1?"0,1":"0,4")+" × ("+f(paco2)+" − 40)";}else{const k=dur==="acuto"?0.2:0.4,r=2;exp=24-k*(40-paco2);lo=exp-r;hi=exp+r;unit="mmol/L";measured=hco3;kind="met";label="HCO3⁻ atteso ("+dur+")";formula="24 − "+(k===0.2?"0,2":"0,4")+" × (40 − "+f(paco2)+")";}let verdict,tone,mixed=false;if(measured>hi){mixed=true;tone="mix";verdict=(kind==="resp"?"PaCO2 sopra il range → acidosi respiratoria sovrapposta":"HCO3⁻ sopra il range → alcalosi metabolica sovrapposta");}else if(measured<lo){mixed=true;tone="mix";verdict=(kind==="resp"?"PaCO2 sotto il range → alcalosi respiratoria sovrapposta":"HCO3⁻ sotto il range → acidosi metabolica sovrapposta");}else{tone="ok";verdict="Compenso appropriato · nessun disturbo misto";}return{primary,compensated,exp,lo,hi,unit,measured,label,formula,verdict,tone,mixed};}
+function compute(inputs,dur){const{ph,paco2,pao2,hco3,fio2}=inputs;const oxy={};if(paco2!=null&&pao2!=null){oxy.measured=pao2;oxy.applicable=paco2<40;oxy.corr=oxy.applicable?1.66*paco2+pao2-66.4:null;oxy.base=oxy.applicable?oxy.corr:pao2;}const fr=fio2==null?null:(fio2>1?fio2/100:fio2);oxy.frac=(fr!=null&&fr>0&&fr<=1)?fr:null;if(oxy.base!=null&&oxy.frac!=null){oxy.pf=oxy.base/oxy.frac;oxy.pfClass=classifyPF(oxy.pf);}if(pao2!=null&&oxy.frac!=null&&paco2!=null){oxy.aa=oxy.frac*(760-47)-paco2/0.8-pao2;}return{oxy,ab:acidBase(ph,hco3,paco2,dur)};}
+function disorderTone(ab){if(!ab||!ab.primary)return ab&&ab.tone==="ok"?"ok":"mut";if(ab.mixed)return"mix";return ab.primary.includes("acidosi")?"danger":"info";}
+function renderClinical(){const{oxy,ab}=compute(state.inputs,state.dur);const box=$("oxBox");box.classList.toggle("na",!(oxy.applicable));if(oxy.base==null){$("oxVal").textContent="—";$("oxStatus").textContent="Inserisci PaCO2 e PaO2";}else if(oxy.applicable){$("oxVal").textContent=f(oxy.corr);$("oxStatus").textContent="Mays: 1,66 × "+f(state.inputs.paco2)+" + "+f(oxy.measured)+" − 66,4 · misurata "+f(oxy.measured)+" mmHg";}else{$("oxVal").textContent=f(oxy.measured);$("oxStatus").textContent="Correzione non applicabile: PaCO2 ≥ 40 mmHg. Vale il valore misurato.";}const pf=$("oxPf");if(oxy.pf!=null){pf.style.display="flex";pf.innerHTML="PaO2/FiO2 = <b>"+Math.round(oxy.pf)+"</b> (FiO2 "+f(oxy.frac*100,0)+"%) <span class='badge t-"+oxy.pfClass.tone+"'>"+oxy.pfClass.label+"</span>";}else pf.style.display="none";const aa=$("oxAa");if(oxy.aa!=null){aa.style.display="flex";aa.innerHTML="Gradiente A-a = <b>"+f(oxy.aa)+"</b> mmHg <span class='badge t-mut'>R 0,8 · PB 760</span>";}else aa.style.display="none";const T=$("abTitle"),E=$("abExpected"),V=$("abVerdict");E.style.display="none";V.textContent="";V.className="abverdict";if(!ab){T.textContent="Inserisci pH, HCO3⁻ e PaCO2";}else if(!ab.primary){T.textContent=ab.tone==="ok"?"Valori nei limiti · nessun disturbo primario":ab.verdict;}else{T.textContent=ab.primary.toUpperCase()+(ab.compensated?" (completamente compensata)":"");E.style.display="block";E.innerHTML="<b>"+ab.label+"</b> = "+ab.formula+" = <b>"+f(ab.exp)+"</b> "+ab.unit+" · range "+f(ab.lo)+"–"+f(ab.hi)+" · misurato "+f(ab.measured)+" "+ab.unit;V.textContent=ab.verdict;V.classList.add("t-"+ab.tone);}const setChip=(id,tone,html)=>{const c=$(id);c.className="chip t-"+tone;c.querySelector("b").innerHTML=html;};setChip("chipOxy",oxy.applicable?"ok":"mut",oxy.base!=null?f(oxy.base)+" mmHg":"—");setChip("chipPf",oxy.pfClass?oxy.pfClass.tone:"mut",oxy.pf!=null?Math.round(oxy.pf):"—");setChip("chipAb",disorderTone(ab),ab&&ab.primary?(esc(ab.primary)+(ab.mixed?" + misto":"")):(ab&&ab.tone==="ok"?"normale":"—"));renderMap(ab);}
+const MAP={W:640,H:400,l:46,r:14,t:14,b:34,ph0:6.9,ph1:7.75,h0:0,h1:50};
+const mx=ph=>MAP.l+(ph-MAP.ph0)/(MAP.ph1-MAP.ph0)*(MAP.W-MAP.l-MAP.r);
+const my=h=>MAP.t+(1-(h-MAP.h0)/(MAP.h1-MAP.h0))*(MAP.H-MAP.t-MAP.b);
+const invX=x=>MAP.ph0+(x-MAP.l)/(MAP.W-MAP.l-MAP.r)*(MAP.ph1-MAP.ph0);
+const invY=y=>MAP.h0+(1-(y-MAP.t)/(MAP.H-MAP.t-MAP.b))*(MAP.h1-MAP.h0);
+function buildMap(){const g=$("mapGrid"),iso=$("mapIsobars"),lab=$("mapLabels"),zones=$("mapZones");let grid="";for(let ph=7.0;ph<=7.7;ph+=0.1){grid+="<line x1='"+mx(ph)+"' y1='"+MAP.t+"' x2='"+mx(ph)+"' y2='"+(MAP.H-MAP.b)+"' stroke='var(--line)' stroke-width='1'/><text x='"+mx(ph)+"' y='"+(MAP.H-12)+"' fill='var(--mut)' font-size='11' text-anchor='middle'>"+ph.toFixed(1)+"</text>";}for(let h=0;h<=50;h+=10){grid+="<line x1='"+MAP.l+"' y1='"+my(h)+"' x2='"+(MAP.W-MAP.r)+"' y2='"+my(h)+"' stroke='var(--line)' stroke-width='1'/><text x='"+(MAP.l-8)+"' y='"+(my(h)+4)+"' fill='var(--mut)' font-size='11' text-anchor='end'>"+h+"</text>";}grid+="<text x='"+(MAP.W-MAP.r)+"' y='"+(MAP.H-12)+"' fill='var(--mut)' font-size='11' text-anchor='end'>pH</text><text x='"+(MAP.l-8)+"' y='"+(MAP.t+4)+"' fill='var(--mut)' font-size='11' text-anchor='end'>HCO3⁻</text>";g.innerHTML=grid;let paths="";[20,40,60,80].forEach(P=>{let d="";for(let ph=MAP.ph0;ph<=MAP.ph1+1e-9;ph+=0.05){const h=0.03*P*Math.pow(10,ph-6.1);d+=(d?"L":"M")+mx(ph).toFixed(1)+" "+my(h).toFixed(1);}paths+="<path d='"+d+"' fill='none' stroke='var(--line2)' stroke-width='1.5'/><text x='"+mx(7.72)+"' y='"+(my(0.03*P*Math.pow(10,7.72-6.1))-6)+"' fill='var(--mut)' font-size='10' text-anchor='end'>"+P+"</text>";});iso.innerHTML=paths;const n=$("mapNormal");n.setAttribute("x",mx(7.35));n.setAttribute("y",my(26));n.setAttribute("width",mx(7.45)-mx(7.35));n.setAttribute("height",my(22)-my(26));n.setAttribute("stroke","var(--green)");lab.innerHTML="<text x='"+(MAP.l+10)+"' y='"+(MAP.H-MAP.b-10)+"' fill='var(--red)' font-size='11' opacity='.7'>Acidosi metabolica</text><text x='"+(MAP.W-MAP.r-10)+"' y='"+(MAP.t+16)+"' fill='var(--blue)' font-size='11' opacity='.7' text-anchor='end'>Alcalosi metabolica</text><text x='"+(MAP.W-MAP.r-10)+"' y='"+(MAP.H-MAP.b-10)+"' fill='var(--amber)' font-size='11' opacity='.7' text-anchor='end'>Acidosi respiratoria</text><text x='"+(MAP.l+10)+"' y='"+(MAP.t+16)+"' fill='var(--green)' font-size='11' opacity='.7'>Alcalosi respiratoria</text>";zones.innerHTML="<rect x='"+MAP.l+"' y='"+MAP.t+"' width='"+(MAP.W-MAP.l-MAP.r)+"' height='"+(MAP.H-MAP.t-MAP.b)+"' fill='var(--surface2)' opacity='.35'/>";}
+function renderMap(ab){const{ph,hco3}=state.inputs;const G=$("mapPointG");if(ph==null||hco3==null){G.style.display="none";$("mapRead").textContent="pH — · HCO3⁻ —";$("mapIso").textContent="isobara PaCO2 ≈ —";return;}G.style.display="";const x=mx(ph),y=my(hco3);const tone=disorderTone(ab);const col={ok:"var(--green)",danger:"var(--red)",info:"var(--blue)",mix:"var(--magenta)",warn:"var(--amber)",mut:"var(--mut)"}[tone]||"var(--teal)";const p=$("mapPoint");p.setAttribute("cx",x);p.setAttribute("cy",y);p.setAttribute("fill",col);const vx=$("mapVx");vx.setAttribute("x1",x);vx.setAttribute("x2",x);vx.setAttribute("y1",y);vx.setAttribute("y2",MAP.H-MAP.b);vx.setAttribute("stroke",col);const hy=$("mapHy");hy.setAttribute("x1",MAP.l);hy.setAttribute("x2",x);hy.setAttribute("y1",y);hy.setAttribute("y2",y);hy.setAttribute("stroke",col);$("mapRead").textContent="pH "+f(ph,2)+" · HCO3⁻ "+f(hco3)+" mmol/L";const hh=hco3/(0.03*Math.pow(10,ph-6.1));$("mapIso").textContent="isobara PaCO2 ≈ "+f(hh,0)+" mmHg";}
+function setFromMap(ph,h){state.inputs.ph=Math.round(ph*100)/100;state.inputs.hco3=Math.round(h*10)/10;$("in-ph").value=state.inputs.ph;$("in-hco3").value=state.inputs.hco3;renderClinical();persist();}
+function mapPointer(ev){const svg=$("map");const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const c=pt.matrixTransform(svg.getScreenCTM().inverse());setFromMap(Math.min(MAP.ph1,Math.max(MAP.ph0,invX(c.x))),Math.min(MAP.h1,Math.max(MAP.h0,invY(c.y))));}
+(function(){const svg=$("map");let down=false;svg.addEventListener("pointerdown",e=>{down=true;svg.setPointerCapture(e.pointerId);mapPointer(e);});svg.addEventListener("pointermove",e=>{if(down)mapPointer(e);});svg.addEventListener("pointerup",()=>down=false);svg.addEventListener("pointercancel",()=>down=false);svg.addEventListener("keydown",e=>{const ph=state.inputs.ph??7.4,h=state.inputs.hco3??24;const sp=e.shiftKey?0.05:0.01,sh=e.shiftKey?2:0.5;if(e.key==="ArrowLeft"){setFromMap(Math.max(MAP.ph0,ph-sp),h);e.preventDefault();}else if(e.key==="ArrowRight"){setFromMap(Math.min(MAP.ph1,ph+sp),h);e.preventDefault();}else if(e.key==="ArrowUp"){setFromMap(ph,Math.min(MAP.h1,h+sh));e.preventDefault();}else if(e.key==="ArrowDown"){setFromMap(ph,Math.max(MAP.h0,h-sh));e.preventDefault();}});})();
+function recordSummary(r){return compute(r.values,r.dur||"acuto");}
+function filteredCases(){let list=[...state.cases];const q=state.view.q.trim().toLowerCase();if(q)list=list.filter(r=>(r.name+" "+JSON.stringify(r.values)).toLowerCase().includes(q));const fl=state.view.filter;if(fl!=="tutti")list=list.filter(r=>{const{ab}=recordSummary(r);if(fl==="normale")return ab&&(!ab.primary);if(fl==="misto")return ab&&ab.mixed;if(fl==="acidosi")return ab&&ab.primary&&ab.primary.includes("acidosi");if(fl==="alcalosi")return ab&&ab.primary&&ab.primary.includes("alcalosi");return true;});const s=state.view.sort;if(s==="recenti")list.sort((a,b)=>b.ts-a.ts);else if(s==="vecchi")list.sort((a,b)=>a.ts-b.ts);else if(s==="nome")list.sort((a,b)=>a.name.localeCompare(b.name));else if(s==="ph")list.sort((a,b)=>(a.values.ph??9)-(b.values.ph??9));return list;}
+function renderArchive(){const list=filteredCases();$("archCount").textContent=state.cases.length+" casi salvati · "+list.length+" in vista";const ul=$("archList");ul.innerHTML="";list.forEach(r=>{const{ab,oxy}=recordSummary(r);const li=document.createElement("li");li.className="case"+(state.selection.has(r.id)?" selected":"");li.dataset.id=r.id;const tone=disorderTone(ab);li.innerHTML="<span class='grip' title='Trascina per riordinare'>⠿</span><input type='checkbox' class='sel' data-id='"+r.id+"' "+(state.selection.has(r.id)?"checked":"")+" aria-label='Seleziona "+esc(r.name)+"'><button class='case-main' data-open='"+r.id+"'><span class='case-name'>"+esc(r.name)+"</span><span class='case-meta'>"+new Date(r.ts).toLocaleString("it-IT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+" · pH "+f(r.values.ph,2)+" · PaCO2 "+f(r.values.paco2)+"</span><span class='case-chips'><span class='mini t-"+tone+"'>"+(ab&&ab.primary?esc(ab.primary):"normale")+"</span>"+(oxy.pf!=null?"<span class='mini'>P/F "+Math.round(oxy.pf)+"</span>":"")+(ab&&ab.mixed?"<span class='mini t-mix'>misto</span>":"")+"</span></button>";ul.appendChild(li);});$("archEmpty").style.display=list.length?"none":"block";const n=state.selection.size;$("bulkBar").classList.toggle("on",n>0);$("bulkCount").textContent=n+" selezionati";renderViews();}
+function renderViews(){const sel=$("archView");const cur=sel.value;sel.innerHTML="<option value=''>Viste…</option>"+state.views.map((v,i)=>"<option value='"+i+"'>"+esc(v.name)+"</option>").join("");sel.value=cur;}
+function deleteCases(ids){const removed=[];ids.forEach(id=>{const i=state.cases.findIndex(c=>c.id===id);if(i>=0)removed.push({rec:state.cases[i],index:i});});removed.sort((a,b)=>a.index-b.index);state.cases=state.cases.filter(c=>!ids.includes(c.id));ids.forEach(id=>state.selection.delete(id));if(state.drawerId&&ids.includes(state.drawerId))closeDrawer();persist();renderArchive();state.undo=removed;toast(removed.length===1?"Caso eliminato":removed.length+" casi eliminati",true);}
+function undoDelete(){if(!state.undo)return;state.undo.sort((a,b)=>a.index-b.index).forEach(({rec,index})=>state.cases.splice(Math.min(index,state.cases.length),0,rec));state.undo=null;persist();renderArchive();toast("Ripristinato",false);}
+function openDrawer(id){const r=state.cases.find(c=>c.id===id);if(!r)return;state.drawerId=id;$("dwTitle").textContent=r.name;const{ab,oxy}=recordSummary(r);const v=r.values;$("dwBody").innerHTML="<div class='dwgrid'>"+[["pH",f(v.ph,2)],["PaCO2",f(v.paco2)+" mmHg"],["PaO2",f(v.pao2)+" mmHg"],["HCO3⁻",f(v.hco3)+" mmol/L"],["FiO2",v.fio2==null?"—":f(v.fio2)],["Durata",r.dur||"acuto"]].map(([k,val])=>"<div class='dwcell'><span>"+k+"</span><b>"+val+"</b></div>").join("")+"</div><div class='formula'>PaO2 corretta: <b>"+(oxy.corr!=null?f(oxy.corr)+" mmHg":"non applicabile")+"</b>"+(oxy.pf!=null?" · P/F <b>"+Math.round(oxy.pf)+"</b>":"")+(oxy.aa!=null?" · A-a <b>"+f(oxy.aa)+"</b>":"")+"</div><div class='formula'>"+(ab&&ab.primary?("<b>"+esc(ab.primary.toUpperCase())+"</b> · "+esc(ab.verdict)):"Nessun disturbo primario evidente")+"</div>"+(ab&&ab.primary&&ab.label?"<div class='formula'>"+ab.label+" = "+ab.formula+" = "+f(ab.exp)+" "+ab.unit+" (range "+f(ab.lo)+"–"+f(ab.hi)+")</div>":"");$("drawer").classList.add("on");$("scrim").classList.add("on");}
+function closeDrawer(){state.drawerId=null;$("drawer").classList.remove("on");$("scrim").classList.remove("on");}
+let toastTimer=null;
+function toast(msg,undo){$("toastMsg").textContent=msg;$("toastUndo").hidden=!undo;$("toast").classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$("toast").classList.remove("on");state.undo=null;},6000);}
+$("toastUndo").onclick=()=>{undoDelete();clearTimeout(toastTimer);$("toast").classList.remove("on");};
+function refertoText(inputs,dur,name){const{oxy,ab}=compute(inputs,dur);const v=inputs;return [name?("Caso: "+name):"Referto emogasanalisi","pH "+f(v.ph,2)+" · PaCO2 "+f(v.paco2)+" mmHg · PaO2 "+f(v.pao2)+" mmHg · HCO3⁻ "+f(v.hco3)+" mmol/L · FiO2 "+(v.fio2==null?"—":f(v.fio2)),"PaO2 corretta (Mays): "+(oxy.corr!=null?f(oxy.corr)+" mmHg":"non applicabile (PaCO2 ≥ 40)"),oxy.pf!=null?("P/F: "+Math.round(oxy.pf)+" ("+oxy.pfClass.label+")"):"",oxy.aa!=null?("Gradiente A-a: "+f(oxy.aa)+" mmHg"):"",ab&&ab.primary?("Disturbo: "+ab.primary+(ab.mixed?" + disturbo misto":"")+" · "+ab.verdict):"Nessun disturbo primario evidente",ab&&ab.label?(ab.label+": "+f(ab.exp)+" "+ab.unit+" (range "+f(ab.lo)+"–"+f(ab.hi)+")"):"","Durata: "+dur].filter(Boolean).join("\n");}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast("Referto copiato",false)).catch(()=>fallbackCopy(t));}else fallbackCopy(t);}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Referto copiato",false);}catch(e){toast("Copia non riuscita",false);}ta.remove();}
+const inputIds={ph:"in-ph",paco2:"in-paco2",pao2:"in-pao2",hco3:"in-hco3",fio2:"in-fio2"};
+function readInputs(){for(const k in inputIds){const raw=$(inputIds[k]).value.trim().replace(",",".");const n=raw===""?null:Number(raw);state.inputs[k]=(n!=null&&isFinite(n))?n:null;}}
+function syncInputs(){for(const k in inputIds)$(inputIds[k]).value=state.inputs[k]==null?"":state.inputs[k];}
+for(const k in inputIds)$(inputIds[k]).addEventListener("input",()=>{readInputs();renderClinical();persist();});
+document.querySelectorAll("#durSeg .segbtn").forEach(b=>b.addEventListener("click",()=>{state.dur=b.dataset.dur;document.querySelectorAll("#durSeg .segbtn").forEach(x=>x.classList.toggle("on",x===b));renderClinical();persist();}));
+$("resetBtn").onclick=()=>{state.inputs={ph:null,paco2:null,pao2:null,hco3:null,fio2:null};state.loadedId=null;syncInputs();renderClinical();persist();updateSaveBtn();toast("Campi azzerati",false);};
+$("copyBtn").onclick=()=>copyText(refertoText(state.inputs,state.dur,state.loadedId?(state.cases.find(c=>c.id===state.loadedId)||{}).name:null));
+function updateSaveBtn(){$("saveBtn").textContent=state.loadedId?"✓ Aggiorna caso":"＋ Salva caso";}
+$("saveBtn").onclick=()=>{readInputs();if(state.inputs.ph==null&&state.inputs.paco2==null&&state.inputs.pao2==null){toast("Inserisci almeno un valore",false);return;}if(state.loadedId){const r=state.cases.find(c=>c.id===state.loadedId);if(r){r.values={...state.inputs};r.dur=state.dur;r.ts=Date.now();persist();renderArchive();toast("Caso aggiornato",false);return;}}$("saveName").value="";$("saveDlg").showModal();setTimeout(()=>$("saveName").focus(),50);};
+$("saveConfirm").onclick=()=>{const name=$("saveName").value.trim()||("Caso "+new Date().toLocaleString("it-IT"));state.cases.unshift({id:uid(),name,ts:Date.now(),dur:state.dur,values:{...state.inputs}});state.loadedId=state.cases[0].id;$("saveDlg").close();persist();renderArchive();updateSaveBtn();toast("Caso salvato",false);};
+$("saveCancel").onclick=()=>$("saveDlg").close();
+$("archSearch").addEventListener("input",e=>{state.view.q=e.target.value;persist();renderArchive();});
+$("archFilter").addEventListener("change",e=>{state.view.filter=e.target.value;persist();renderArchive();});
+$("archSort").addEventListener("change",e=>{state.view.sort=e.target.value;persist();renderArchive();});
+$("archView").addEventListener("change",e=>{const v=state.views[+e.target.value];if(v){state.view={q:v.q,filter:v.filter,sort:v.sort};$("archSearch").value=v.q;$("archFilter").value=v.filter;$("archSort").value=v.sort;persist();renderArchive();toast("Vista applicata: "+v.name,false);}});
+$("viewSaveBtn").onclick=()=>{$("viewName").value="";$("viewDlg").showModal();setTimeout(()=>$("viewName").focus(),50);};
+$("viewConfirm").onclick=()=>{const name=$("viewName").value.trim()||("Vista "+(state.views.length+1));state.views.push({name,...state.view});$("viewDlg").close();persist();renderViews();toast("Vista salvata",false);};
+$("viewCancel").onclick=()=>$("viewDlg").close();
+$("archList").addEventListener("click",e=>{const open=e.target.closest("[data-open]");if(open)openDrawer(open.dataset.open);});
+$("archList").addEventListener("change",e=>{const cb=e.target.closest(".sel");if(!cb)return;const id=cb.dataset.id;if(cb.checked)state.selection.add(id);else state.selection.delete(id);cb.closest("li").classList.toggle("selected",cb.checked);const n=state.selection.size;$("bulkBar").classList.toggle("on",n>0);$("bulkCount").textContent=n+" selezionati";});
+$("bulkClear").onclick=()=>{state.selection.clear();renderArchive();};
+$("bulkDel").onclick=()=>{if(state.selection.size)deleteCases([...state.selection]);};
+(function(){const ul=$("archList");let dragEl=null;ul.addEventListener("pointerdown",e=>{const grip=e.target.closest(".grip");if(!grip)return;dragEl=grip.closest("li");dragEl.classList.add("dragging");grip.setPointerCapture(e.pointerId);e.preventDefault();});ul.addEventListener("pointermove",e=>{if(!dragEl)return;const rows=[...ul.querySelectorAll("li.case:not(.dragging)")];const after=rows.find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2;});if(after)ul.insertBefore(dragEl,after);else ul.appendChild(dragEl);});const end=()=>{if(!dragEl)return;const id=dragEl.dataset.id;dragEl.classList.remove("dragging");const domOrder=[...ul.querySelectorAll("li.case")].map(li=>li.dataset.id);const rest=state.cases.filter(c=>c.id!==id);const moved=state.cases.find(c=>c.id===id);const idx=domOrder.indexOf(id);const nextId=domOrder[idx+1],prevId=domOrder[idx-1];let insertAt=rest.length;if(nextId){const ni=rest.findIndex(c=>c.id===nextId);if(ni>=0)insertAt=ni;}else if(prevId){const pi=rest.findIndex(c=>c.id===prevId);if(pi>=0)insertAt=pi+1;}rest.splice(insertAt,0,moved);state.cases=rest;dragEl=null;state.view.sort="manuale";$("archSort").value="manuale";persist();renderArchive();};ul.addEventListener("pointerup",end);ul.addEventListener("pointercancel",end);})();
+$("dwClose").onclick=closeDrawer;$("scrim").onclick=closeDrawer;
+$("dwLoad").onclick=()=>{const r=state.cases.find(c=>c.id===state.drawerId);if(!r)return;state.inputs={...r.values};state.dur=r.dur||"acuto";state.loadedId=r.id;syncInputs();document.querySelectorAll("#durSeg .segbtn").forEach(x=>x.classList.toggle("on",x.dataset.dur===state.dur));closeDrawer();renderClinical();persist();updateSaveBtn();window.scrollTo({top:0,behavior:"smooth"});toast("Caso caricato: modifica e premi Aggiorna",false);};
+$("dwDup").onclick=()=>{const r=state.cases.find(c=>c.id===state.drawerId);if(!r)return;state.cases.unshift({...r,id:uid(),name:r.name+" (copia)",ts:Date.now()});persist();renderArchive();toast("Caso duplicato",false);};
+$("dwCopy").onclick=()=>{const r=state.cases.find(c=>c.id===state.drawerId);if(r)copyText(refertoText(r.values,r.dur||"acuto",r.name));};
+$("dwDel").onclick=()=>{if(state.drawerId)deleteCases([state.drawerId]);};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state.cases,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="emogas-archivio.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("Archivio esportato",false);};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const arr=JSON.parse(rd.result);if(!Array.isArray(arr))throw 0;const clean=arr.filter(r=>r&&r.values).map(r=>({id:r.id||uid(),name:r.name||"Caso importato",ts:r.ts||Date.now(),dur:r.dur||"acuto",values:r.values}));state.cases=[...clean,...state.cases];persist();renderArchive();toast(clean.length+" casi importati",false);}catch(err){toast("File JSON non valido",false);}};rd.readAsText(file);e.target.value="";});
+function applyTheme(){document.documentElement.dataset.theme=state.theme;document.querySelector("meta[name=theme-color]").content=state.theme==="dark"?"#0b3b3c":"#f3f1ea";}
+$("themeBtn").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";applyTheme();persist();};
+if(["file:","content:","data:"].includes(location.protocol))$("fileWarn").style.display="block";
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false;});
+window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;toast("Installata ✔",false);});
+$("installBtn").onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice;if(r.outcome==="accepted")$("installBtn").hidden=true;deferred=null;}else{$("helpBox").style.display=$("helpBox").style.display==="block"?"none":"block";}};
+$("helpBtn").onclick=()=>{$("helpBox").style.display=$("helpBox").style.display==="block"?"none":"block";};
+if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)$("installBtn").hidden=true;
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
+const navLinks=[...document.querySelectorAll("#nav a")];
+const secIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));}});},{rootMargin:"-40% 0px -55% 0px"});
+["ossigeno","acido-base","mappa","archivio","guida"].forEach(id=>secIO.observe($(id)));
+const revIO=new IntersectionObserver(es=>{es.forEach((en,i)=>{if(en.isIntersecting){en.target.style.transitionDelay=(i*60)+"ms";en.target.classList.add("in");revIO.unobserve(en.target);}});},{threshold:.1});
+document.querySelectorAll(".reveal").forEach(el=>revIO.observe(el));
+restore();applyTheme();syncInputs();document.querySelectorAll("#durSeg .segbtn").forEach(x=>x.classList.toggle("on",x.dataset.dur===state.dur));$("archSearch").value=state.view.q;$("archFilter").value=state.view.filter;$("archSort").value=state.view.sort;buildMap();renderClinical();renderArchive();updateSaveBtn();
+</script>
+</body>
+</html>
