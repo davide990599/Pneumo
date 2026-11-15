@@ -14,3 +14,6 @@ details summary{cursor:pointer;font-weight:800;font-size:13px}
 .ct{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .cta{display:flex;gap:8px}.cta a.btn{text-decoration:none}
 [hidden]{display:none!important}
+.sum{font-weight:800;font-size:15px;line-height:1.35;padding:12px 14px;border-radius:12px;margin:2px 0 10px;border:1px solid var(--line2);background:var(--surface2);border-left:6px solid var(--mut)}
+.sum.t-ok{border-left-color:var(--ok)}.sum.t-warn{border-left-color:var(--warn)}.sum.t-danger{border-left-color:var(--danger)}.sum.t-info{border-left-color:var(--info)}
+details>.row{margin-top:8px}

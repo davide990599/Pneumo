@@ -21,11 +21,15 @@ vercel.json        # configurazione deploy Vercel
 
 ## Sezioni
 
-- **Reparto**: Ossigeno, Acido-base, **Terapia O2** (target SpO2, dispositivi e flussi, NIV/alto flusso in base ai valori emogas), Mappa, Archivio.
-- **Ambulatorio**: **BPCO** (GOLD 2026: diagnosi, grado, gruppo ABE, terapia iniziale e di follow-up, ossigeno domiciliare) e **Asma** (GINA 2026: diagnosi, controllo, step, asma grave).
+- **Reparto**: Referto, **Cosa fare** (target SpO2, dispositivi O₂, NIV/alto flusso dai valori emogas, contesto BPCO riacutizzata o asma acuta, gap anionico, delta/delta, lattato), Acido-base, Mappa, Archivio.
+- **Ambulatorio**: **BPCO** (GOLD 2026) e **Asma** (GINA 2026), a schede.
 - **Rubrica**: numeri interni dei reparti, salvati solo sul dispositivo (esporta/importa JSON).
 
 Strumento di studio e consultazione: non sostituisce il giudizio clinico né i protocolli locali. Non inserire dati identificativi dei pazienti.
+
+## Fonti verificate
+
+GOLD Pocket Guide 2026 (Fig. 3.7–3.12, 3.18, 4.2–4.10); GINA 2026 (Box 4-4, 4-6, 4-7, 9-2 e testo); BTS 2017 (ossigeno); libro di emogasanalisi (Sgambato) e newsletter SIMYoung 2023 per le formule acido-base. Flussi Venturi e parametri NIV di partenza: schema di riferimento, vale il protocollo locale.
 
 ## Sviluppo locale (Node ≥ 18, zero dipendenze)
 
