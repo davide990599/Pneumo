@@ -11,25 +11,22 @@ PWA statica single-page per l’interpretazione dell’emogasanalisi:
 
 > Strumento di supporto didattico: non sostituisce il giudizio clinico.
 
-## Struttura
+## Struttura (v1.5)
 
-```
-public/            # sito servito (index.html, manifest, sw, icone)
-scripts/           # build icone PNG + server statico di sviluppo
-vercel.json        # configurazione deploy Vercel
-```
+Quattro aree in alto, una scheda alla volta:
 
-## Sezioni
+- **Reparto**: **Emogas** (referto, Cosa fare, Acido-base con mappa di Davenport e formule a scomparsa), **Polmonite** (CAP, HAP, VAP: terapia empirica e mirata), **Casi** (archivio).
+- **Ambulatorio**: **BPCO** (GOLD 2026) e **Asma** (GINA 2026).
+- **Strumenti**: **Calcolatori** (CURB-65, PSI/PORT, qSOFA, Wells, PERC, sPESI, ROX, PBW/volume corrente, BODE, 6MWT, Light, eGFR, BMI, pack-years), **Note** e **Foto e video**.
+- **Rubrica**: numeri interni dei reparti.
 
-- **Reparto**: Referto, **Cosa fare** (target SpO2, dispositivi O₂, NIV/alto flusso dai valori emogas, contesto BPCO riacutizzata o asma acuta, gap anionico, delta/delta, lattato), Acido-base, Mappa, Archivio.
-- **Ambulatorio**: **BPCO** (GOLD 2026) e **Asma** (GINA 2026), a schede.
-- **Rubrica**: numeri interni dei reparti, salvati solo sul dispositivo (esporta/importa JSON).
+Note, foto, video e rubrica restano **solo sul dispositivo** (IndexedDB e localStorage del browser): non passano da alcun server e non fanno parte del repository. Non sono cifrati: non salvare dati che identifichino pazienti. Se si cancellano i dati del sito dal browser vanno persi, quindi usare ogni tanto il backup (.zip) nella sezione Foto e video.
 
-Strumento di studio e consultazione: non sostituisce il giudizio clinico né i protocolli locali. Non inserire dati identificativi dei pazienti.
+Strumento di studio e consultazione: non sostituisce il giudizio clinico né i protocolli locali.
 
-## Fonti verificate
+## Fonti
 
-GOLD Pocket Guide 2026 (Fig. 3.7–3.12, 3.18, 4.2–4.10); GINA 2026 (Box 4-4, 4-6, 4-7, 9-2 e testo); BTS 2017 (ossigeno); libro di emogasanalisi (Sgambato) e newsletter SIMYoung 2023 per le formule acido-base. Flussi Venturi e parametri NIV di partenza: schema di riferimento, vale il protocollo locale.
+GOLD Pocket Guide 2026; GINA 2026; BTS 2017 (ossigeno); ATS/IDSA 2019 e aggiornamento ATS 2025 (CAP); IDSA/ATS 2016 e ERS/ESICM/ESCMID/ALAT 2017 (HAP/VAP); IDSA 2024 (Gram-negativi resistenti); SCCM 2024 (corticosteroidi); libro di emogasanalisi (Sgambato) e newsletter SIMYoung 2023 per le formule acido-base; per i calcolatori: Lim 2003, Fine 1997, Wells 2000, Jiménez 2010, Roca 2019, Celli 2004, Enright & Sherrill 1998, Light 1972, Inker 2021, ARDS Network 2000. Dosi antibiotiche per adulti con funzione renale normale. Flussi Venturi e parametri NIV di partenza sono schemi di riferimento: vale il protocollo locale.
 
 ## Sviluppo locale (Node ≥ 18, zero dipendenze)
 

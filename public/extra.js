@@ -78,6 +78,9 @@ function therapy(){
   }
   o.unshift(blk(qt,q,qb));
   o.unshift(blk("info",`Target SpO2 ${lo}–${hi}%`,asma?"Asma acuto: ossigeno solo se SpO2 &lt;92% (GINA 2026).":atRisk?"Rischio ipercapnia (BPCO severa, obesità-ipoventilazione, neuromuscolare, parete toracica): ossigeno controllato (BTS 2017; GOLD 2026).":"Pazienti non a rischio ipercapnico (BTS 2017). Se critico: reservoir 15 L/min in attesa dell’emogas."));
+  /* ipocapnia: PaO2 standardizzata (Mays) */
+  if(!ven){const ox=compute(s,state.dur).oxy;
+    if(ox.corr!=null&&ox.corr<pao2-5&&ox.corr<80)o.push(blk(ox.corr<60&&pao2>=60?"warn":"info",`Ipocapnia: PaO2 standardizzata ${Math.round(ox.corr)} mmHg`,ox.corr<60&&pao2>=60?"La PaO2 misurata sembra normale solo perché il paziente iperventila: a PaCO2 40 sarebbe &lt;60 mmHg (ipossiemia mascherata). Valuta lo scambio gassoso con stPaO2/FiO2 e gradiente A-a.":"L’iperventilazione alza la PaO2 misurata: lo scambio gassoso è peggiore di quanto sembri (Mays: PaO2 + 1,66 × (PaCO2 − 40)). Il P/F resta calcolato sulla PaO2 misurata."));}
   /* titolazione */
   if(spo2!=null){
     if(spo2<lo)o.push(blk("warn",`SpO2 ${spo2}% sotto target`,`Sali di un gradino (${atRisk?"Venturi 24→28% o occhialini +1 L/min":"più flusso o dispositivo successivo"}) e ricontrolla.`));
@@ -125,7 +128,7 @@ function copd(){
   if(r>=0.70)return sum("ok","Rapporto ≥0,70: BPCO non confermata")+blk("info","Cosa fare",ul(["Sintomi e FEV1 &lt;80% con rapporto ≥0,70: pattern PRISm; segui nel tempo.","Escludi asma, bronchiectasie, cardiopatia, obesità, deconditioning. Spirometria sempre post-broncodilatatore."]));
   const g=f==null?"—":f>=80?"GOLD 1 (lieve)":f>=50?"GOLD 2 (moderato)":f>=30?"GOLD 3 (grave)":"GOLD 4 (molto grave)";
   const ex=exm+exs,sym=(mm!=null&&mm>=2)||(cat!=null&&cat>=10),grp=ex>=1?"E":sym?"B":"A";
-  o.push(blk("danger","Ostruzione persistente confermata",`FEV1/FVC post-BD &lt;0,70. Grado: <b>${g}</b>${f!=null?` (FEV1 ${f}%)`:""}.`));
+  o.push(blk("danger","Ostruzione persistente confermata",`FEV1/FVC post-BD &lt;0,70. ${f!=null?`Grado: <b>${g}</b> (FEV1 ${f}%).`:"Inserisci il FEV1 post-BD per il grado."}`));
   o.push(blk(grp==="E"?"danger":grp==="B"?"warn":"ok",`Gruppo ${grp}`,grp==="E"?"≥1 riacutizzazione moderata o grave nell’ultimo anno (GOLD 2026).":grp==="B"?"Nessuna riacutizzazione, ma mMRC ≥2 o CAAT ≥10.":"Nessuna riacutizzazione, mMRC 0–1 e CAAT &lt;10."));
   /* fattori ICS - Fig 3.10 */
   const strong=exs>=1||exm>=2||(eos!=null&&eos>=300)||asma,against=pna||(eos!=null&&eos<100),mid=(exm===1&&exs===0)||(eos!=null&&eos>=100&&eos<300);
@@ -133,7 +136,7 @@ function copd(){
   const t=[];
   if(th==="none"){
     if(grp==="A"){H="Gruppo A → un broncodilatatore";t.push("Un broncodilatatore (breve o lunga durata).");}
-    else if(grp==="B"){H=`Gruppo B ${g.split(" ")[0]} ${g.split(" ")[1]} → LABA+LAMA`;t.push("<b>LABA+LAMA</b> (inalatore singolo se possibile: migliora l’aderenza).");}
+    else if(grp==="B"){H=`Gruppo B${f!=null?" · "+g.split(" ").slice(0,2).join(" "):""} → LABA+LAMA`;t.push("<b>LABA+LAMA</b> (inalatore singolo se possibile: migliora l’aderenza).");}
     else{H=`Gruppo E → LABA+LAMA${eos!=null&&eos>=300?" (considera +ICS)":""}`;t.push("<b>LABA+LAMA</b>. Se eosinofili ≥300/µL considera <b>LABA+LAMA+ICS</b>.");}
   }else{
     const exac=ex>=1,dysp=!exac&&sym;
@@ -232,8 +235,8 @@ function build(){
   <details><summary>Elettroliti, albumina, lattato (gap anionico e delta/delta)</summary><div class="row">${field("tx-na","Na⁺ (mEq/L)","140")}${field("tx-k","K⁺ (mEq/L)","4")}</div><div class="row">${field("tx-cl","Cl⁻ (mEq/L)","105")}${field("tx-alb","Albumina (g/dL)","4")}</div><div class="row">${field("tx-lac","Lattato (mmol/L)","1.5")}</div></details>
   <div id="txOut" style="margin-top:12px"></div>${DEV}${DISC}</div>`;
   const opt=a=>a.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
-  $("ambulatorio").innerHTML=`<div class="seg" id="subSeg" style="margin:16px 0 0;width:auto"><button type="button" class="segbtn" data-sub="copd">BPCO</button><button type="button" class="segbtn" data-sub="asma">Asma</button></div>
-  <div id="cardCopd" class="card reveal" style="margin-top:12px"><h2><span class="tag">Ambulatorio</span> BPCO · GOLD 2026</h2><div class="sub">Diagnosi, gruppo ABE e terapia iniziale o di follow-up.</div>
+  $("polmonite").innerHTML=Polmonite.html();
+  $("ambulatorio").innerHTML=`<div id="cardCopd" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> BPCO · GOLD 2026</h2><div class="sub">Diagnosi, gruppo ABE e terapia iniziale o di follow-up.</div>
    <div class="row">${field("cp-r","FEV1/FVC post-BD","0.62","0.01")}${field("cp-f","FEV1 post-BD (% teorico)","55")}</div>
    <div class="row"><div><label for="cp-mm">mMRC</label><select id="cp-mm">${opt([["","—"],[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]])}</select></div>${field("cp-cat","CAAT (ex CAT, 0–40)","12")}</div>
    <div class="row">${field("cp-exm","Riacutiz. moderate (12 mesi)","0")}${field("cp-exs","Riacutiz. con ricovero","0")}</div>
@@ -241,7 +244,7 @@ function build(){
    ${sel("cp-th","Terapia di mantenimento attuale",[["none","Nessuna (naïve)"],["laba","LABA"],["lama","LAMA"],["labalama","LABA+LAMA"],["labaics","LABA+ICS"],["triple","LABA+LAMA+ICS"]])}
    ${cb("cp-asma","Storia di asma")}${cb("cp-bc","Bronchite cronica")}${cb("cp-pna","Polmoniti ricorrenti")}${cb("cp-exf","Ex fumatore")}${cb("cp-cor","Ipertensione polmonare, scompenso o eritrocitosi")}
    <div id="cpOut" style="margin-top:12px"></div><div class="src">GOLD Pocket Guide 2026 (Fig. 3.7–3.12, 3.18, 4.2–4.10).</div></div>
-  <div id="cardAsma" class="card reveal" style="margin-top:12px"><h2><span class="tag">Ambulatorio</span> Asma · GINA 2026</h2><div class="sub">Adulti e adolescenti ≥12 anni: diagnosi, controllo e step.</div>
+  <div id="cardAsma" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> Asma · GINA 2026</h2><div class="sub">Adulti e adolescenti ≥12 anni: diagnosi, controllo e step.</div>
    <div class="row">${sel("as-dx","Diagnosi",[["no","Non ancora confermata"],["si","Confermata"]])}${sel("as-st","Step attuale",[[0,"Nessun trattamento"],[1,"Step 1"],[2,"Step 2"],[3,"Step 3"],[4,"Step 4"],[5,"Step 5"]])}</div>
    <div class="row">${sel("as-tk","Track",[["1","Track 1 · ICS-formoterolo"],["2","Track 2 · SABA/ICS-SABA"]])}${sel("as-fq","Se non in terapia: sintomi",[["a","≤2 giorni/sett"],["b","&lt;3–5 giorni/sett, FEV1 normale o poco ridotto"],["c","≥4 giorni/sett, o risvegli ≥1/sett, o FEV1 bassa"],["d","Quotidiani o risvegli ≥1/sett con FEV1 bassa"]])}</div>
    <label>Controllo, ultime 4 settimane (se in terapia)</label>${cb("as-c1","Sintomi diurni &gt;2 volte/settimana")}${cb("as-c2","Risvegli notturni")}${cb("as-c3","Sollievo &gt;2 volte/settimana")}${cb("as-c4","Limitazione delle attività")}
@@ -256,34 +259,39 @@ function build(){
    <label for="rq">Cerca</label><input id="rq" type="search" placeholder="Nome, reparto o numero"><div id="rList"></div></div>`;
 }
 
-/* ===== AREE E SOTTOSCHEDE ===== */
-function setArea(a){
-  document.querySelectorAll("[data-area]").forEach(el=>{if(!/^(rep|amb)$/.test(el.dataset.area))return;el.hidden=el.dataset.area!==a;});
-  document.querySelectorAll("#areaSeg .segbtn").forEach(b=>b.classList.toggle("on",b.dataset.go===a));
-  store.set("emogas-area",a);
-}
-function setSub(s){
-  $("cardCopd").hidden=s!=="copd";$("cardAsma").hidden=s!=="asma";
-  document.querySelectorAll("#subSeg .segbtn").forEach(b=>b.classList.toggle("on",b.dataset.sub===s));
-  store.set("emogas-sub",s);
+/* ===== VISTE: aree in alto, una scheda alla volta ===== */
+const VIEWS={emogas:{a:"rep",l:"Emogas",s:["ossigeno","terapia","acido-base"]},polmonite:{a:"rep",l:"Polmonite",s:["polmonite"]},casi:{a:"rep",l:"Casi",s:["archivio"]},calcoli:{a:"str",l:"Calcolatori",s:["calcoli"]},note:{a:"str",l:"Note",s:["note"]},media:{a:"str",l:"Foto e video",s:["media"]},copd:{a:"amb",l:"BPCO",s:["ambulatorio"],c:"cardCopd"},asma:{a:"amb",l:"Asma",s:["ambulatorio"],c:"cardAsma"},rubrica:{a:"rub",l:"Rubrica",s:["rubrica"]}};
+const AREAS={rep:{l:"Reparto",v:["emogas","polmonite","casi"]},amb:{l:"Ambulatorio",v:["copd","asma"]},str:{l:"Strumenti",v:["calcoli","note","media"]},rub:{l:"Rubrica",v:["rubrica"]}};
+const ALL=["ossigeno","terapia","acido-base","polmonite","calcoli","note","media","archivio","ambulatorio","rubrica"];
+const HASH={"#ossigeno":"emogas","#terapia":"emogas","#acido-base":"emogas","#polmonite":"polmonite","#archivio":"casi","#ambulatorio":"copd","#rubrica":"rubrica","#calcoli":"calcoli","#note":"note","#media":"media"};
+function setView(v){
+  const V=VIEWS[v]||VIEWS.emogas,A=AREAS[V.a];
+  ALL.forEach(id=>{const e=$(id);if(e)e.hidden=!V.s.includes(id);});
+  if(V.c){$("cardCopd").hidden=V.c!=="cardCopd";$("cardAsma").hidden=V.c!=="cardAsma";}
+  document.querySelectorAll("#chipsRow .chip").forEach(c=>{c.hidden=V.a!=="rep";});
+  document.querySelectorAll("#areaSeg .segbtn").forEach(b=>b.classList.toggle("on",b.dataset.go===V.a));
+  const nav=$("nav");nav.hidden=A.v.length<2;
+  nav.innerHTML=A.v.length<2?"":A.v.map(x=>`<a href="#" data-view="${x}" class="${x===v?"on":""}">${VIEWS[x].l}</a>`).join("");
+  const last=store.get("pneumo-last",{});last[V.a]=v;store.set("pneumo-last",last);store.set("pneumo-view",v);
 }
 function init(){
   build();
-  const seg=document.createElement("div");seg.className="seg";seg.id="areaSeg";seg.setAttribute("role","group");seg.setAttribute("aria-label","Area");seg.style.cssText="margin:0;min-width:210px";
-  seg.innerHTML=`<button type="button" class="segbtn" data-go="rep">Reparto</button><button type="button" class="segbtn" data-go="amb">Ambulatorio</button>`;
+  Calc.mount($("calcoli"));Libreria.mountNotes($("note"));Libreria.mountMedia($("media"));
+  const seg=document.createElement("div");seg.className="seg";seg.id="areaSeg";seg.setAttribute("role","group");seg.setAttribute("aria-label","Area");seg.style.cssText="margin:0;width:100%;max-width:560px";
+  seg.innerHTML=Object.keys(AREAS).map(k=>`<button type="button" class="segbtn" data-go="${k}">${AREAS[k].l}</button>`).join("");
   const row=$("chipsRow");row.insertBefore(seg,row.firstChild);
-  seg.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){setArea(b.dataset.go);window.scrollTo(0,0);}});
-  $("subSeg").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(b)setSub(b.dataset.sub);});
+  seg.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){const l=store.get("pneumo-last",{});setView(l[b.dataset.go]||AREAS[b.dataset.go].v[0]);window.scrollTo(0,0);}});
+  $("nav").addEventListener("click",e=>{const a=e.target.closest("[data-view]");if(a){e.preventDefault();setView(a.dataset.view);window.scrollTo(0,0);}});
   const upd=()=>{$("cpOut").innerHTML=copd();$("asOut").innerHTML=asthma();};
-  const on=e=>{if(e.target.closest("#terapia"))renderTherapy();if(e.target.closest("#ambulatorio"))upd();if(e.target.id==="rq")renderRub();};
+  const on=e=>{if(e.target.closest("#terapia"))renderTherapy();if(e.target.closest("#ambulatorio"))upd();if(e.target.closest("#polmonite"))Polmonite.render();if(e.target.id==="rq")renderRub();};
   document.addEventListener("input",on);document.addEventListener("change",on);
   $("rAdd").addEventListener("click",addRub);$("rExp").addEventListener("click",exportRub);
   $("rImp").addEventListener("change",e=>{if(e.target.files[0])importRub(e.target.files[0]);e.target.value="";});
   $("rList").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d&&confirm("Eliminare questo numero?")){rub=rub.filter(r=>r.id!==d.dataset.del);store.set(RK,rub);renderRub();}});
   const base=renderClinical;renderClinical=function(){base.apply(this,arguments);try{renderTherapy();}catch(e){}};
-  let a=store.get("emogas-area","rep");if(location.hash==="#ambulatorio")a="amb";else if(["#ossigeno","#acido-base","#terapia","#mappa","#archivio"].includes(location.hash))a="rep";
-  setArea(a);setSub(store.get("emogas-sub","copd"));renderTherapy();upd();renderRub();
-  document.querySelectorAll("#terapia .reveal,#ambulatorio .reveal,#rubrica .reveal").forEach(el=>el.classList.add("in"));
+  let v=store.get("pneumo-view","emogas");if(HASH[location.hash])v=HASH[location.hash];if(!VIEWS[v])v="emogas";
+  setView(v);renderTherapy();Polmonite.render();upd();renderRub();
+  document.querySelectorAll("#terapia .reveal,#ambulatorio .reveal,#rubrica .reveal,#polmonite .reveal,details .reveal").forEach(el=>el.classList.add("in"));
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
