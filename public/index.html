@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pneumo · emogas, BPCO e asma</title>
-<meta name="description" content="Emogasanalisi, cosa fare (ossigeno, NIV), BPCO GOLD 2026, asma GINA 2026 e rubrica dei reparti. PWA offline.">
+<meta name="description" content="Emogasanalisi, cosa fare (ossigeno, NIV), BPCO GOLD 2027, asma GINA 2026 e rubrica dei reparti. PWA offline.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b3b3c">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,6 +193,7 @@ footer{margin-top:34px;padding:20px 0;border-top:1px solid var(--line);color:var
   <section id="calcoli"></section>
   <section id="note"></section>
   <section id="media"></section>
+  <section id="dnc"></section>
   <section id="archivio"><div class="card reveal" style="margin-top:16px"><h2><span class="tag">Casi</span> Archivio emogasanalisi</h2><div class="sub" id="archCount">—</div>
     <div class="archtools"><input type="search" id="archSearch" placeholder="Cerca caso…" aria-label="Cerca caso"><select id="archFilter" aria-label="Filtra per disturbo"><option value="tutti">Tutti</option><option value="acidosi">Acidosi</option><option value="alcalosi">Alcalosi</option><option value="misto">Misti</option><option value="normale">Normali</option></select><select id="archSort" aria-label="Ordina"><option value="recenti">Più recenti</option><option value="vecchi">Più vecchi</option><option value="nome">Nome A–Z</option><option value="ph">pH crescente</option><option value="manuale">Ordine manuale</option></select><select id="archView" aria-label="Viste salvate"><option value="">Viste…</option></select><button class="btn" id="viewSaveBtn" title="Salva vista corrente">☆ Vista</button></div>
     <div class="bulkbar" id="bulkBar"><span id="bulkCount">0 selezionati</span><button class="btn danger" id="bulkDel">Elimina</button><button class="btn ghost" id="bulkClear">Annulla selezione</button></div>
@@ -201,7 +202,7 @@ footer{margin-top:34px;padding:20px 0;border-top:1px solid var(--line);color:var
   </div></section>
   <section id="ambulatorio"></section>
   <section id="rubrica"></section>
-  <footer>Pneumo v1.5.1 · PWA single-page · i casi restano sul tuo dispositivo (localStorage). Nessun dato inviato a server.</footer>
+  <footer>Pneumo v1.7.1 · PWA single-page · i casi restano sul tuo dispositivo (localStorage). Nessun dato inviato a server.</footer>
 </div>
 <div id="scrim"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-label="Dettaglio caso"><div class="dwhead"><h3 id="dwTitle">Caso</h3><button class="iconbtn" id="dwClose" aria-label="Chiudi dettaglio">✕</button></div><div class="dwbody" id="dwBody"></div><div class="dwfoot"><button class="btn primary" id="dwLoad">Carica nel calcolatore</button><button class="btn" id="dwDup">Duplica</button><button class="btn" id="dwCopy">Copia</button><button class="btn danger" id="dwDel">Elimina</button></div></aside>
@@ -285,7 +286,7 @@ if(["file:","content:","data:"].includes(location.protocol))$("fileWarn").style.
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
 const navLinks=[...document.querySelectorAll("#nav a")];
 const secIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){navLinks.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id));}});},{rootMargin:"-40% 0px -55% 0px"});
-["ossigeno","terapia","acido-base","polmonite","calcoli","note","media","archivio","ambulatorio","rubrica"].forEach(id=>secIO.observe($(id)));
+["ossigeno","terapia","acido-base","polmonite","calcoli","note","media","dnc","archivio","ambulatorio","rubrica"].forEach(id=>secIO.observe($(id)));
 const revIO=new IntersectionObserver(es=>{es.forEach((en,i)=>{if(en.isIntersecting){en.target.style.transitionDelay=(i*60)+"ms";en.target.classList.add("in");revIO.unobserve(en.target);}});},{threshold:.1});
 document.querySelectorAll(".reveal").forEach(el=>revIO.observe(el));
 restore();applyTheme();syncInputs();document.querySelectorAll("#durSeg .segbtn").forEach(x=>x.classList.toggle("on",x.dataset.dur===state.dur));$("archSearch").value=state.view.q;$("archFilter").value=state.view.filter;$("archSort").value=state.view.sort;buildMap();renderClinical();renderArchive();updateSaveBtn();
@@ -293,6 +294,8 @@ restore();applyTheme();syncInputs();document.querySelectorAll("#durSeg .segbtn")
 <script src="polmonite.js"></script>
 <script src="calc.js"></script>
 <script src="libreria.js"></script>
+<script src="donotcrush.js"></script>
+<script src="dnc.js"></script>
 <script src="extra.js"></script>
 </body>
 </html>

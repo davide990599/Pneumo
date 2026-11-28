@@ -1,6 +1,6 @@
 "use strict";
 /* Pneumo · moduli clinici v1.3 — Reparto (cosa fare dai valori) · Ambulatorio (BPCO/asma) · Rubrica
-   Fonti: GOLD Pocket Guide 2026, GINA 2026, BTS 2017 (ossigeno), libro/newsletter di emogasanalisi.
+   Fonti: GOLD Report 2027, GINA 2026, BTS 2017 (ossigeno), libro/newsletter di emogasanalisi.
    Supporto allo studio: non sostituisce giudizio clinico né protocolli locali. Nessun dato identificativo dei pazienti. */
 (function(){
 const $=id=>document.getElementById(id);
@@ -57,8 +57,8 @@ function therapy(){
     const sev=ph<7.25;
     H=sev?["danger","pH &lt;7,25 · area intensiva · NIV subito, pronto a intubare"]:["danger",`Acidosi respiratoria · NIV se persiste dopo ~1 h · O₂ ${lo}–${hi}%`];
     if(sev)o.push(blk("danger","Area monitorata / terapia intensiva","Chiama il rianimatore/UTIR. NIV se non controindicata e collaborante, ma alto rischio di fallimento."));
-    o.push(blk("danger","NIV",ul(["Indicata se PaCO2 ≥45 mmHg e pH ≤7,35, oppure dispnea grave con affaticamento (accessori, respiro paradosso), oppure ipossiemia persistente nonostante O₂ (GOLD 2026, Fig. 4.8). Controindicazioni assolute escluse.","Parametri di partenza tipici: EPAP 4–5, IPAP 10–15 cmH₂O, titola su volume corrente, comfort e pH; FiO2 per SpO2 88–92% (protocollo locale prevale).","Ripeti l’emogas a 1–2 h: se pH, PaCO2 e FR non migliorano → intensiva/intubazione.","Svezzamento: sospendi quando tollera ≥4 h in respiro spontaneo; HFNT utile nello svezzamento (GOLD)."])));
-    o.push(blk("warn","Alto flusso nasale (HFNT)","Alternativa se NIV non tollerata o controindicata, o ipossiemia persistente (GOLD 2026, Fig. 4.7). Nell’IRA ipercapnica la NIV resta la modalità indicata."));
+    o.push(blk("danger","NIV",ul(["Indicata se PaCO2 ≥45 mmHg e pH ≤7,35, oppure dispnea grave con affaticamento (accessori, respiro paradosso), oppure ipossiemia persistente nonostante O₂ (GOLD 2027, Fig. 4.9). Controindicazioni assolute escluse.","Parametri di partenza tipici: EPAP 4–5, IPAP 10–15 cmH₂O, titola su volume corrente, comfort e pH; FiO2 per SpO2 88–92% (protocollo locale prevale).","Ripeti l’emogas a 1–2 h: se pH, PaCO2 e FR non migliorano → intensiva/intubazione.","Svezzamento: sospendi quando tollera ≥4 h in respiro spontaneo; HFNT utile nello svezzamento (GOLD)."])));
+    o.push(blk("warn","Alto flusso nasale (HFNT)","Alternativa se NIV non tollerata o controindicata, o ipossiemia persistente (GOLD 2027, Fig. 4.8). Nell’IRA ipercapnica la NIV resta la modalità indicata."));
     if(asma)o.push(blk("danger","Asma acuta con ipercapnia","Ipercapnia e acidosi in asma acuta indicano esaurimento: terapia intensiva, non attendere."));
   }else if(hyper){
     H=["warn",`Ipercapnia compensata · O₂ controllato ${lo}–${hi}% · emogas a 30–60 min`];
@@ -67,7 +67,7 @@ function therapy(){
     if(asma)H=["danger",`Asma acuta ipossiemica · titola O₂ a ${lo}–${hi}% (max 96%)`];
     else H=atRisk?["danger","Ipossiemia a rischio ipercapnia · Venturi 24–28% · target 88–92%"]:["danger","Ipossiemia · target 94–98% · sali di dispositivo se non basta"];
     if(asma)o.push(blk("danger","Ossigeno nell’asma acuto (GINA 2026)",ul(["Solo se SpO2 &lt;92%; titola a <b>92–95%</b>, mai oltre 96% negli adulti (soglie abbassate nel 2026).","SpO2 &lt;92% = presentazione grave; &lt;90% richiede terapia aggressiva e trasferimento."])));
-    else if(atRisk)o.push(blk("danger","Ipossiemia in paziente a rischio ipercapnia",ul(["Venturi 24% (2–3 L/min) → 28% (4 L/min) o occhialini 1–2 L/min; sali solo se SpO2 &lt;88%.","BPCO con IRA ipossiemica: <b>HFNT è la prima modalità di supporto</b> se l’ossigeno non basta; NIV se compare ipercapnia o HFNT fallisce (GOLD 2026, Fig. 4.6).","Emogas entro 1 h da ogni aumento di ossigeno."])));
+    else if(atRisk)o.push(blk("danger","Ipossiemia in paziente a rischio ipercapnia",ul(["Venturi 24% (2–3 L/min) → 28% (4 L/min) o occhialini 1–2 L/min; sali solo se SpO2 &lt;88%.","BPCO con IRA ipossiemica: <b>HFNT è la prima modalità di supporto</b> se l’ossigeno non basta; NIV se compare ipercapnia o HFNT fallisce (GOLD 2027, Fig. 4.7).","Emogas entro 1 h da ogni aumento di ossigeno."])));
     else o.push(blk("danger","Scala dei dispositivi (BTS 2017)",ul(["SpO2 &lt;85%: reservoir 15 L/min, poi riduci a 94–98%.","SpO2 ≥85%: occhialini 2–6 L/min o maschera semplice 5–10 L/min; poi Venturi 35–40% o reservoir.","Non raggiungi il target o c’è lavoro respiratorio: alto flusso (HFNC), CPAP/NIV in ambiente monitorato; se non migliora, intensiva."])));
     const pf=compute(s,state.dur).oxy.pf;
     if(pf!=null)o.push(blk(pf<200?"danger":"warn",`P/F ${Math.round(pf)}`,pf<100?"Insufficienza respiratoria grave.":pf<200?"Insufficienza respiratoria moderata: ambiente ad alta intensità, cerca la causa.":pf<300?"Insufficienza respiratoria lieve.":"Lieve alterazione."));
@@ -77,7 +77,7 @@ function therapy(){
     o.push(blk("ok","Nessuna indicazione a ossigeno dagli scambi","Non dare ossigeno a pazienti non ipossiemici. Se la SpO2 è fuori target controlla sensore e perfusione; considera metaemoglobina e carbossiemoglobina."));}
   }
   o.unshift(blk(qt,q,qb));
-  o.unshift(blk("info",`Target SpO2 ${lo}–${hi}%`,asma?"Asma acuto: ossigeno solo se SpO2 &lt;92% (GINA 2026).":atRisk?"Rischio ipercapnia (BPCO severa, obesità-ipoventilazione, neuromuscolare, parete toracica): ossigeno controllato (BTS 2017; GOLD 2026).":"Pazienti non a rischio ipercapnico (BTS 2017). Se critico: reservoir 15 L/min in attesa dell’emogas."));
+  o.unshift(blk("info",`Target SpO2 ${lo}–${hi}%`,asma?"Asma acuto: ossigeno solo se SpO2 &lt;92% (GINA 2026).":atRisk?"Rischio ipercapnia (BPCO severa, obesità-ipoventilazione, neuromuscolare, parete toracica): ossigeno controllato (BTS 2017; GOLD 2027).":"Pazienti non a rischio ipercapnico (BTS 2017). Se critico: reservoir 15 L/min in attesa dell’emogas."));
   /* ipocapnia: PaO2 standardizzata (Mays) */
   if(!ven){const ox=compute(s,state.dur).oxy;
     if(ox.corr!=null&&ox.corr<pao2-5&&ox.corr<80)o.push(blk(ox.corr<60&&pao2>=60?"warn":"info",`Ipocapnia: PaO2 standardizzata ${Math.round(ox.corr)} mmHg`,ox.corr<60&&pao2>=60?"La PaO2 misurata sembra normale solo perché il paziente iperventila: a PaCO2 40 sarebbe &lt;60 mmHg (ipossiemia mascherata). Valuta lo scambio gassoso con stPaO2/FiO2 e gradiente A-a.":"L’iperventilazione alza la PaO2 misurata: lo scambio gassoso è peggiore di quanto sembri (Mays: PaO2 + 1,66 × (PaCO2 − 40)). Il P/F resta calcolato sulla PaO2 misurata."));}
@@ -98,8 +98,9 @@ function therapy(){
       "Steroidi sistemici: <b>5 giorni</b> (Evidenza A).",
       "Antibiotici solo se espettorato purulento, coltura positiva o ventilazione (anche NIV): <b>5 giorni</b>.",
       "Eparina a basso peso molecolare, bilancio idrico, cerca e tratta scompenso, aritmie, embolia polmonare.",
-      "Intubazione (Fig. 4.9): ipossiemia a rischio di vita nonostante HFNT/NIV, intolleranza, post-arresto, coscienza ridotta o agitazione, aspirazione massiva, secrezioni non gestibili, instabilità emodinamica o aritmie gravi.",
-      "Dimissione (Fig. 4.10): eosinofili alti → LABA+LAMA+ICS; rivedi tecnica inalatoria; follow-up &lt;4 e &lt;12 settimane."])));
+      "Intubazione (Fig. 4.10): ipossiemia a rischio di vita nonostante HFNT/NIV, intolleranza, post-arresto, coscienza ridotta o agitazione, aspirazione massiva, secrezioni non gestibili, instabilità emodinamica o aritmie gravi.",
+      "Rischio cardiovascolare: dopo ogni riacutizzazione moderata o grave il rischio di eventi cardiovascolari gravi o morte è <b>massimo nella prima settimana</b> (HR ≈10 nei giorni 1–7, ≈4 nei giorni 8–14, ≈3 nei giorni 15–30; GOLD 2027, Fig. 4.5). Considera troponina e BNP durante la riacutizzazione (evidenza debole); nessuna prevenzione cardiovascolare di routine (es. aspirina); β-bloccanti e statine solo se indicati.",
+      "Dimissione (Fig. 4.11): eosinofili alti → LABA+LAMA+ICS; rivedi tecnica inalatoria; follow-up &lt;4 e &lt;12 settimane."])));
   }
   if(asma&&!hyper)o.push(blk("info","Asma acuta · punti chiave (GINA 2026)",ul(["SABA ripetuti + ipratropio nelle riacutizzazioni moderate-gravi (Evidenza A).","Steroide sistemico precoce: adulti prednisolone 40–50 mg/die per 5–7 giorni; niente scalare se &lt;2 settimane.","Antibiotici solo con evidenza di infezione (febbre e espettorato purulento, polmonite).","Sonnolenza o fatica: rischio di ipercapnia e insufficienza respiratoria.","Alla dimissione: ICS-contenente di mantenimento (iniziare a Step 4, meglio MART), reliever, ciclo breve di OCS. Mai SABA da solo."])));
   const m=ph!=null&&hco3!=null?compute(s,state.dur).ab:null;
@@ -118,24 +119,24 @@ const DEV=`<details><summary>Dispositivi O₂: flussi e FiO2 indicative</summary
 <tr><td>Maschera semplice</td><td>5–10 L/min</td><td>≈40–60%</td><td>Mai &lt;5 L/min</td></tr>
 <tr><td>Reservoir</td><td>10–15 L/min</td><td>≈60–90%</td><td>Critici, SpO2 &lt;85%</td></tr>
 <tr><td>Alto flusso (HFNT)</td><td>30–60 L/min</td><td>21–100%</td><td>Ipossiemia persistente; NIV non tollerata</td></tr></table></div>
-<div class="src">Fonti: BTS 2017; GOLD 2026 (Fig. 4.6–4.9). I flussi Venturi sono uno schema di riferimento: vale l’etichetta del dispositivo del tuo ospedale.</div></details>`;
+<div class="src">Fonti: BTS 2017; GOLD 2027 (Fig. 4.6–4.10). I flussi Venturi sono uno schema di riferimento: vale l’etichetta del dispositivo del tuo ospedale.</div></details>`;
 
-/* ===== AMBULATORIO · BPCO (GOLD 2026) ===== */
+/* ===== AMBULATORIO · BPCO (GOLD 2027) ===== */
 function copd(){
   const r=num("cp-r"),f=num("cp-f"),mm=num("cp-mm"),cat=num("cp-cat"),exm=num("cp-exm")||0,exs=num("cp-exs")||0,eos=num("cp-eos"),pao2=num("cp-pao2"),th=$("cp-th").value;
   const asma=chk("cp-asma"),bc=chk("cp-bc"),pna=chk("cp-pna"),exf=chk("cp-exf"),ipo=chk("cp-cor"),o=[];let H;
   if(r==null)return blk("mut","Dati insufficienti","Inserisci almeno FEV1/FVC post-broncodilatatore.");
-  if(r>=0.70)return sum("ok","Rapporto ≥0,70: BPCO non confermata")+blk("info","Cosa fare",ul(["Sintomi e FEV1 &lt;80% con rapporto ≥0,70: pattern PRISm; segui nel tempo.","Escludi asma, bronchiectasie, cardiopatia, obesità, deconditioning. Spirometria sempre post-broncodilatatore."]));
+  if(r>=0.70)return sum("ok","FEV1/FVC post-BD ≥0,70: BPCO non confermata")+blk("info","Possibile pre-BPCO (GOLD 2027)",ul(["Con fattori di rischio (fumo, biomasse, esposizioni professionali, eventi respiratori precoci) e sintomi, alterazioni strutturali alla TC o alterazioni funzionali: <b>pre-BPCO</b>. Non è ancora BPCO: monitora con valutazione clinica e spirometria di controllo.","Gruppi: PRISm (FEV1 post-BD &lt;80%); limitazione borderline (rapporto sotto il limite inferiore della norma, o &lt;0,70 pre-BD ma ≥0,70 post-BD); enfisema o ispessimento bronchiale alla TC; fumatori o esposti a biomasse con tosse e catarro cronici; fumatori o esposti a biomasse con DLCO isolatamente bassa.","Escludi asma, bronchiectasie, cardiopatia, obesità, deconditioning. Spirometria sempre post-broncodilatatore. Per la diagnosi di BPCO resta il criterio FEV1/FVC post-BD &lt;0,70."]));
   const g=f==null?"—":f>=80?"GOLD 1 (lieve)":f>=50?"GOLD 2 (moderato)":f>=30?"GOLD 3 (grave)":"GOLD 4 (molto grave)";
   const ex=exm+exs,sym=(mm!=null&&mm>=2)||(cat!=null&&cat>=10),grp=ex>=1?"E":sym?"B":"A";
   o.push(blk("danger","Ostruzione persistente confermata",`FEV1/FVC post-BD &lt;0,70. ${f!=null?`Grado: <b>${g}</b> (FEV1 ${f}%).`:"Inserisci il FEV1 post-BD per il grado."}`));
-  o.push(blk(grp==="E"?"danger":grp==="B"?"warn":"ok",`Gruppo ${grp}`,grp==="E"?"≥1 riacutizzazione moderata o grave nell’ultimo anno (GOLD 2026).":grp==="B"?"Nessuna riacutizzazione, ma mMRC ≥2 o CAAT ≥10.":"Nessuna riacutizzazione, mMRC 0–1 e CAAT &lt;10."));
+  o.push(blk(grp==="E"?"danger":grp==="B"?"warn":"ok",`Gruppo ${grp}`,grp==="E"?"≥1 riacutizzazione moderata o grave nell’ultimo anno (GOLD 2027).":grp==="B"?"Nessuna riacutizzazione, ma mMRC ≥2 o CAAT ≥10.":"Nessuna riacutizzazione, mMRC 0–1 e CAAT &lt;10."));
   /* fattori ICS - Fig 3.10 */
   const strong=exs>=1||exm>=2||(eos!=null&&eos>=300)||asma,against=pna||(eos!=null&&eos<100),mid=(exm===1&&exs===0)||(eos!=null&&eos>=100&&eos<300);
   const icsTxt=against?"<b>sfavorevole</b> all’ICS ("+[pna?"polmoniti ricorrenti":"",eos!=null&&eos<100?"eosinofili &lt;100":""].filter(Boolean).join(", ")+")":strong?"<b>fortemente a favore</b> dell’ICS ("+[exs>=1?"ricovero":"",exm>=2?"≥2 moderate/anno":"",eos>=300?`eosinofili ${eos}`:"",asma?"asma":""].filter(Boolean).join(", ")+")":mid?"<b>a favore</b> dell’ICS (1 moderata/anno o eosinofili 100–299)":"serve la conta degli eosinofili";
   const t=[];
   if(th==="none"){
-    if(grp==="A"){H="Gruppo A → un broncodilatatore";t.push("Un broncodilatatore (breve o lunga durata).");}
+    if(grp==="A"){H="Gruppo A → LAMA";t.push("<b>LAMA</b> come prima scelta (novità GOLD 2027). Un broncodilatatore a breve durata solo se il LAMA non è disponibile o accessibile. Continua se il beneficio è documentato.");}
     else if(grp==="B"){H=`Gruppo B${f!=null?" · "+g.split(" ").slice(0,2).join(" "):""} → LABA+LAMA`;t.push("<b>LABA+LAMA</b> (inalatore singolo se possibile: migliora l’aderenza).");}
     else{H=`Gruppo E → LABA+LAMA${eos!=null&&eos>=300?" (considera +ICS)":""}`;t.push("<b>LABA+LAMA</b>. Se eosinofili ≥300/µL considera <b>LABA+LAMA+ICS</b>.");}
   }else{
@@ -144,29 +145,32 @@ function copd(){
     if(dysp){
       if(th==="lama"||th==="laba"){H="Dispnea persistente → LABA+LAMA";t.push("Passa a <b>LABA+LAMA</b>.");}
       else if(th==="labaics"){H=asma||strong?"Dispnea su LABA+ICS → LABA+LAMA+ICS":"Dispnea su LABA+ICS → valuta LABA+LAMA";t.push(strong?"Escalation a <b>LABA+LAMA+ICS</b>.":"Valuta il passaggio a <b>LABA+LAMA</b> se l’ICS non è indicato.");}
-      else{H="Dispnea persistente → ottimizza, non escalare";t.push("Cambia device o molecole, rafforza i trattamenti non farmacologici (riabilitazione), considera <b>ensifentrine</b> (novità GOLD 2026: verifica disponibilità in Italia), cerca altre cause di dispnea.");}
+      else{H="Dispnea persistente → ottimizza, non escalare";t.push("Cambia device o molecole, rafforza i trattamenti non farmacologici (riabilitazione), considera <b>ensifentrine</b> (GOLD 2027: verifica disponibilità in Italia), cerca altre cause di dispnea.");}
     }
     if(exac){
       if(th==="lama"||th==="laba"){const hi=eos!=null&&eos>=300;H=hi?"Riacutizzazioni, eos ≥300 → LABA+LAMA+ICS":"Riacutizzazioni → LABA+LAMA";t.push(eos==null?"Serve la conta eosinofili: &lt;300 → LABA+LAMA, ≥300 → LABA+LAMA+ICS.":hi?"Eosinofili ≥300: <b>LABA+LAMA+ICS</b>.":"Eosinofili &lt;300: <b>LABA+LAMA</b>.");}
       else if(th==="labalama"){
         if(eos==null){H="Riacutizzazioni su LABA+LAMA → serve eosinofili";t.push("Serve la conta eosinofili: ≥100 → triplice; &lt;100 → roflumilast o azitromicina.");}
         else if(eos>=100){H="Riacutizzazioni su LABA+LAMA, eos ≥100 → LABA+LAMA+ICS";t.push("Eosinofili ≥100: <b>LABA+LAMA+ICS</b> (inalatore singolo se possibile).");}
-        else{H="Riacutizzazioni, eos &lt;100 → roflumilast o azitromicina";t.push("Eosinofili &lt;100: <b>roflumilast</b> (se FEV1 &lt;50% e bronchite cronica) oppure <b>azitromicina</b> (preferibilmente ex fumatori).");}
+        else{H="Riacutizzazioni, eos &lt;100 → roflumilast o azitromicina";t.push("Eosinofili &lt;100: <b>azitromicina</b> (nei non fumatori attuali; valuta il rischio di resistenze) oppure <b>roflumilast</b> (FEV1 &lt;50%, bronchite cronica e precedente riacutizzazione grave).");}
       }else if(th==="labaics"){H="Riacutizzazioni su LABA+ICS → LABA+LAMA+ICS";t.push("Recenti riacutizzazioni: valuta l’escalation a <b>LABA+LAMA+ICS</b> (eosinofili ≥100/µL; &lt;100 valuta alternative, Fig. 3.12).");}
       else{
-        const bio=(exm>=2||exs>=1)&&eos!=null&&eos>=300;
+        const bio=eos!=null&&eos>=300;
         H=bio?"Riacutizzazioni in triplice, eos ≥300 → biologico":"Riacutizzazioni in triplice → roflumilast/azitromicina";
-        if(bio)t.push("≥2 moderate o 1 grave <b>e</b> eosinofili ≥300: <b>biologico</b>, <b>dupilumab</b> (se bronchite cronica) o <b>mepolizumab</b> (GOLD 2026, Fig. 3.9 e 3.11). Verifica indicazione e rimborso AIFA.");
-        t.push("In alternativa o in aggiunta: roflumilast (FEV1 &lt;50% + bronchite cronica) o azitromicina (ex fumatori).");
+        if(bio)t.push("Eosinofili ≥300/µL: aggiungi <b>dupilumab</b> (se bronchite cronica) o <b>mepolizumab</b> (con o senza bronchite cronica) (GOLD 2027, Fig. 3.9 e 3.11). Verifica indicazione e rimborso AIFA. Astegolimab (risultati discordanti) e tozorakimab (meno riacutizzazioni in fase 3, indipendente dagli eosinofili) sono nuovi dati ma <b>non cambiano l’algoritmo</b>.");
+        t.push("In alternativa o in aggiunta: azitromicina (non fumatori attuali) o roflumilast (FEV1 &lt;50%, bronchite cronica e precedente riacutizzazione grave).");
         t.push("Valuta de-escalation dell’ICS solo se polmonite o effetti collaterali; con eosinofili ≥300 la de-escalation aumenta le riacutizzazioni.");
       }
     }
   }
   o.push(blk("info",th==="none"?"Terapia iniziale (Fig. 3.8)":"Terapia di follow-up (Fig. 3.9)",ul(t)+`<div>Indicazione all’ICS (Fig. 3.10): ${icsTxt}.</div>`));
-  o.push(blk("mut","Per tutti",ul(["Cessazione del fumo; riduci le esposizioni.","Vaccini: influenza, COVID-19, pneumococco (PCV21 o PCV20), RSV (&gt;50 anni o malattia cardiaca/polmonare cronica), Tdap, zoster (&ge;50 anni).","Riabilitazione respiratoria e attività fisica; controlla la tecnica inalatoria; piano d’azione scritto."])));
+  if(grp==="B"||grp==="E"||(th!=="none"&&sym))o.push(blk("warn","Riabilitazione respiratoria: invia ora","GOLD 2027: già alla diagnosi nei gruppi B ed E e nei pazienti ancora dispnoici al follow-up. Programma strutturato con esercizio, educazione e supporto all’autogestione."));
+  if(ex>=1)o.push(blk("warn","Rischio cardiovascolare dopo la riacutizzazione","Dopo ogni riacutizzazione moderata o grave il rischio di eventi cardiovascolari gravi o morte è <b>massimo nella prima settimana</b> (HR ≈10 nei giorni 1–7), poi cala (≈4 nei giorni 8–14, ≈3 nei giorni 15–30, ≈1,7 fino a 6 mesi; GOLD 2027, Fig. 4.5). Valuta i sintomi cardiovascolari e rivedi comorbilità e terapia. β-bloccanti e statine solo se hanno un’indicazione cardiovascolare; nessuna prevenzione di routine (es. aspirina)."));
+  o.push(blk("mut","TC torace (GOLD 2027, Fig. 2.16)","Raccomandata alla valutazione iniziale, dove disponibile: <b>senza mezzo di contrasto, in inspirazione ed espirazione</b>, per enfisema, bronchiectasie, tappi di muco e altri reperti. Non è necessaria per la diagnosi e non sostituisce la spirometria. Ripetila se riacutizzazioni persistenti, sintomi sproporzionati al quadro funzionale o mancata risposta alla terapia. TC a basso dosaggio annuale se rientra nei criteri di screening del tumore polmonare."));
+  o.push(blk("mut","Per tutti",ul(["Cessazione del fumo; riduci le esposizioni.","Vaccini: influenza, COVID-19, pneumococco (PCV20 o PCV21), RSV (tutti ≥75 anni; 50–74 anni con malattia cardiaca o polmonare cronica o altri fattori di rischio), Tdap, zoster (≥50 anni).","Attività fisica regolare; controlla la tecnica inalatoria; piano d’azione scritto."])));
   if(pao2!=null){
     const l=pao2<=55||(pao2<60&&ipo);
-    o.push(blk(l?"warn":"ok",l?"Ossigenoterapia a lungo termine: indicata":"Ossigenoterapia a lungo termine: non indicata",l?"PaO2 ≤55 mmHg (o SaO2 &lt;88%), oppure 55–59 con ipertensione polmonare, scompenso cardiaco o eritrocitosi (Ht &gt;55%). Titola a SaO2 ≥90% e ricontrolla a 60–90 giorni (Fig. 3.18).":"Non prescrivere di routine con desaturazione moderata a riposo o da sforzo. Se PaO2 55–59 valuta ipertensione polmonare, scompenso, eritrocitosi."));
+    o.push(blk(l?"warn":"ok",l?"Ossigenoterapia a lungo termine: indicata":"Ossigenoterapia a lungo termine: non indicata",l?"PaO2 ≤55 mmHg (o SaO2 &lt;88%), oppure 55–59 con ipertensione polmonare, scompenso cardiaco o eritrocitosi (Ht &gt;55%). Titola a SaO2 ≥90% e ricontrolla a 60–90 giorni (Fig. 3.22).":"Non prescrivere di routine con desaturazione moderata a riposo o da sforzo. Se PaO2 55–59 valuta ipertensione polmonare, scompenso, eritrocitosi."));
   }
   o.push(blk("mut","NIV domiciliare","Utile in pazienti selezionati con ipercapnia diurna marcata e ricovero recente. Invio a centro di ventilazione."));
   if(asma)o.push(blk("warn","Asma e BPCO insieme","Il trattamento deve contenere un ICS: non LABA e LAMA da soli (GINA 2026, cap. 7)."));
@@ -236,14 +240,14 @@ function build(){
   <div id="txOut" style="margin-top:12px"></div>${DEV}${DISC}</div>`;
   const opt=a=>a.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
   $("polmonite").innerHTML=Polmonite.html();
-  $("ambulatorio").innerHTML=`<div id="cardCopd" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> BPCO · GOLD 2026</h2><div class="sub">Diagnosi, gruppo ABE e terapia iniziale o di follow-up.</div>
+  $("ambulatorio").innerHTML=`<div id="cardCopd" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> BPCO · GOLD 2027</h2><div class="sub">Diagnosi, gruppo ABE e terapia iniziale o di follow-up.</div>
    <div class="row">${field("cp-r","FEV1/FVC post-BD","0.62","0.01")}${field("cp-f","FEV1 post-BD (% teorico)","55")}</div>
    <div class="row"><div><label for="cp-mm">mMRC</label><select id="cp-mm">${opt([["","—"],[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]])}</select></div>${field("cp-cat","CAAT (ex CAT, 0–40)","12")}</div>
    <div class="row">${field("cp-exm","Riacutiz. moderate (12 mesi)","0")}${field("cp-exs","Riacutiz. con ricovero","0")}</div>
    <div class="row">${field("cp-eos","Eosinofili (/µL)","200")}${field("cp-pao2","PaO2 a riposo stabile (mmHg)","60")}</div>
    ${sel("cp-th","Terapia di mantenimento attuale",[["none","Nessuna (naïve)"],["laba","LABA"],["lama","LAMA"],["labalama","LABA+LAMA"],["labaics","LABA+ICS"],["triple","LABA+LAMA+ICS"]])}
    ${cb("cp-asma","Storia di asma")}${cb("cp-bc","Bronchite cronica")}${cb("cp-pna","Polmoniti ricorrenti")}${cb("cp-exf","Ex fumatore")}${cb("cp-cor","Ipertensione polmonare, scompenso o eritrocitosi")}
-   <div id="cpOut" style="margin-top:12px"></div><div class="src">GOLD Pocket Guide 2026 (Fig. 3.7–3.12, 3.18, 4.2–4.10).</div></div>
+   <div id="cpOut" style="margin-top:12px"></div><div class="src">GOLD Report 2027 (Fig. 2.16, 3.7–3.12, 3.22, 4.2–4.11). Il Gruppo A parte ora da un LAMA (novità 2027).</div></div>
   <div id="cardAsma" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> Asma · GINA 2026</h2><div class="sub">Adulti e adolescenti ≥12 anni: diagnosi, controllo e step.</div>
    <div class="row">${sel("as-dx","Diagnosi",[["no","Non ancora confermata"],["si","Confermata"]])}${sel("as-st","Step attuale",[[0,"Nessun trattamento"],[1,"Step 1"],[2,"Step 2"],[3,"Step 3"],[4,"Step 4"],[5,"Step 5"]])}</div>
    <div class="row">${sel("as-tk","Track",[["1","Track 1 · ICS-formoterolo"],["2","Track 2 · SABA/ICS-SABA"]])}${sel("as-fq","Se non in terapia: sintomi",[["a","≤2 giorni/sett"],["b","&lt;3–5 giorni/sett, FEV1 normale o poco ridotto"],["c","≥4 giorni/sett, o risvegli ≥1/sett, o FEV1 bassa"],["d","Quotidiani o risvegli ≥1/sett con FEV1 bassa"]])}</div>
@@ -260,10 +264,10 @@ function build(){
 }
 
 /* ===== VISTE: aree in alto, una scheda alla volta ===== */
-const VIEWS={emogas:{a:"rep",l:"Emogas",s:["ossigeno","terapia","acido-base"]},polmonite:{a:"rep",l:"Polmonite",s:["polmonite"]},casi:{a:"rep",l:"Casi",s:["archivio"]},calcoli:{a:"str",l:"Calcolatori",s:["calcoli"]},note:{a:"str",l:"Note",s:["note"]},media:{a:"str",l:"Foto e video",s:["media"]},copd:{a:"amb",l:"BPCO",s:["ambulatorio"],c:"cardCopd"},asma:{a:"amb",l:"Asma",s:["ambulatorio"],c:"cardAsma"},rubrica:{a:"rub",l:"Rubrica",s:["rubrica"]}};
-const AREAS={rep:{l:"Reparto",v:["emogas","polmonite","casi"]},amb:{l:"Ambulatorio",v:["copd","asma"]},str:{l:"Strumenti",v:["calcoli","note","media"]},rub:{l:"Rubrica",v:["rubrica"]}};
-const ALL=["ossigeno","terapia","acido-base","polmonite","calcoli","note","media","archivio","ambulatorio","rubrica"];
-const HASH={"#ossigeno":"emogas","#terapia":"emogas","#acido-base":"emogas","#polmonite":"polmonite","#archivio":"casi","#ambulatorio":"copd","#rubrica":"rubrica","#calcoli":"calcoli","#note":"note","#media":"media"};
+const VIEWS={emogas:{a:"rep",l:"Emogas",s:["ossigeno","terapia","acido-base"]},polmonite:{a:"rep",l:"Polmonite",s:["polmonite"]},casi:{a:"rep",l:"Casi",s:["archivio"]},calcoli:{a:"str",l:"Calcolatori",s:["calcoli"]},note:{a:"str",l:"Note",s:["note"]},media:{a:"str",l:"Foto e video",s:["media"]},dnc:{a:"str",l:"Do Not Crush",s:["dnc"]},copd:{a:"amb",l:"BPCO",s:["ambulatorio"],c:"cardCopd"},asma:{a:"amb",l:"Asma",s:["ambulatorio"],c:"cardAsma"},rubrica:{a:"rub",l:"Rubrica",s:["rubrica"]}};
+const AREAS={rep:{l:"Reparto",v:["emogas","polmonite","casi"]},amb:{l:"Ambulatorio",v:["copd","asma"]},str:{l:"Strumenti",v:["calcoli","dnc","note","media"]},rub:{l:"Rubrica",v:["rubrica"]}};
+const ALL=["ossigeno","terapia","acido-base","polmonite","calcoli","note","media","dnc","archivio","ambulatorio","rubrica"];
+const HASH={"#ossigeno":"emogas","#terapia":"emogas","#acido-base":"emogas","#polmonite":"polmonite","#archivio":"casi","#ambulatorio":"copd","#rubrica":"rubrica","#calcoli":"calcoli","#note":"note","#media":"media","#dnc":"dnc"};
 function setView(v){
   const V=VIEWS[v]||VIEWS.emogas,A=AREAS[V.a];
   ALL.forEach(id=>{const e=$(id);if(e)e.hidden=!V.s.includes(id);});
@@ -276,7 +280,7 @@ function setView(v){
 }
 function init(){
   build();
-  Calc.mount($("calcoli"));Libreria.mountNotes($("note"));Libreria.mountMedia($("media"));
+  Calc.mount($("calcoli"));Libreria.mountNotes($("note"));Libreria.mountMedia($("media"));Dnc.mount($("dnc"));
   const seg=document.createElement("div");seg.className="seg";seg.id="areaSeg";seg.setAttribute("role","group");seg.setAttribute("aria-label","Area");seg.style.cssText="margin:0;width:100%;max-width:560px";
   seg.innerHTML=Object.keys(AREAS).map(k=>`<button type="button" class="segbtn" data-go="${k}">${AREAS[k].l}</button>`).join("");
   const row=$("chipsRow");row.insertBefore(seg,row.firstChild);

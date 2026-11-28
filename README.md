@@ -11,13 +11,13 @@ PWA statica single-page per l’interpretazione dell’emogasanalisi:
 
 > Strumento di supporto didattico: non sostituisce il giudizio clinico.
 
-## Struttura (v1.5)
+## Struttura (v1.7)
 
 Quattro aree in alto, una scheda alla volta:
 
 - **Reparto**: **Emogas** (referto, Cosa fare, Acido-base con mappa di Davenport e formule a scomparsa), **Polmonite** (CAP, HAP, VAP: terapia empirica e mirata), **Casi** (archivio).
-- **Ambulatorio**: **BPCO** (GOLD 2026) e **Asma** (GINA 2026).
-- **Strumenti**: **Calcolatori** (CURB-65, PSI/PORT, qSOFA, Wells, PERC, sPESI, ROX, PBW/volume corrente, BODE, 6MWT, Light, eGFR, BMI, pack-years), **Note** e **Foto e video**.
+- **Ambulatorio**: **BPCO** (GOLD 2027) e **Asma** (GINA 2026).
+- **Strumenti**: **Calcolatori** (CURB-65, PSI/PORT, qSOFA, Wells, PERC, sPESI, ROX, PBW/volume corrente, BODE, 6MWT, Light, eGFR, BMI, pack-years), **Do Not Crush** (ricerca tra 1.246 confezioni: si possono frantumare o aprire?), **Note** e **Foto e video**.
 - **Rubrica**: numeri interni dei reparti.
 
 Note, foto, video e rubrica restano **solo sul dispositivo** (IndexedDB e localStorage del browser): non passano da alcun server e non fanno parte del repository. Non sono cifrati: non salvare dati che identifichino pazienti. Se si cancellano i dati del sito dal browser vanno persi, quindi usare ogni tanto il backup (.zip) nella sezione Foto e video.
@@ -26,7 +26,7 @@ Strumento di studio e consultazione: non sostituisce il giudizio clinico né i p
 
 ## Fonti
 
-GOLD Pocket Guide 2026; GINA 2026; BTS 2017 (ossigeno); ATS/IDSA 2019 e aggiornamento ATS 2025 (CAP); IDSA/ATS 2016 e ERS/ESICM/ESCMID/ALAT 2017 (HAP/VAP); IDSA 2024 (Gram-negativi resistenti); SCCM 2024 (corticosteroidi); libro di emogasanalisi (Sgambato) e newsletter SIMYoung 2023 per le formule acido-base; per i calcolatori: Lim 2003, Fine 1997, Wells 2000, Jiménez 2010, Roca 2019, Celli 2004, Enright & Sherrill 1998, Light 1972, Inker 2021, ARDS Network 2000. Dosi antibiotiche per adulti con funzione renale normale. Flussi Venturi e parametri NIV di partenza sono schemi di riferimento: vale il protocollo locale.
+Do Not Crush List FVG (Rete Cure Sicure FVG, v. n. 1 del 22/02/2019) e Raccomandazione n. 19 del Ministero della Salute (ottobre 2019) per la sezione Do Not Crush; GOLD Report 2027 (e Pocket Guide 2026 per la prima verifica); GINA 2026; BTS 2017 (ossigeno); ATS/IDSA 2019 e aggiornamento ATS 2025 (CAP); IDSA/ATS 2016 e ERS/ESICM/ESCMID/ALAT 2017 (HAP/VAP); IDSA 2024 (Gram-negativi resistenti); SCCM 2024 (corticosteroidi); libro di emogasanalisi (Sgambato) e newsletter SIMYoung 2023 per le formule acido-base; per i calcolatori: Lim 2003, Fine 1997, Wells 2000, Jiménez 2010, Roca 2019, Celli 2004, Enright & Sherrill 1998, Light 1972, Inker 2021, ARDS Network 2000. Dosi antibiotiche per adulti con funzione renale normale. Flussi Venturi e parametri NIV di partenza sono schemi di riferimento: vale il protocollo locale.
 
 ## Sviluppo locale (Node ≥ 18, zero dipendenze)
 
@@ -62,7 +62,7 @@ Le icone PNG sono già incluse in `public/`; `npm run build` le rigenera se modi
 
 ## Fonti cliniche
 
-UpToDate (acid-base disorders); StatPearls/NCBI; LITFL; Narins & Emmett, *Medicine* 1983; Berlin Definition, *JAMA* 2012; GOLD Report 2026; GINA Report 2026; BTS Guideline for oxygen use in adults (2017); ERS Clinical Practice Guidelines (NIV/HFNC).
+UpToDate (acid-base disorders); StatPearls/NCBI; LITFL; Narins & Emmett, *Medicine* 1983; Berlin Definition, *JAMA* 2012; GOLD Report 2027; GINA Report 2026; BTS Guideline for oxygen use in adults (2017); ERS Clinical Practice Guidelines (NIV/HFNC).
 
 ## Licenza
 
