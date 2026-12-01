@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pneumo</string>
+    <string name="title_activity_main">Pneumo</string>
+    <string name="package_name">com.david.pneumo</string>
+    <string name="custom_url_scheme">com.david.pneumo</string>
+</resources>

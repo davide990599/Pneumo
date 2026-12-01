@@ -53,3 +53,6 @@ mark{background:rgba(250,200,60,.35);color:inherit;border-radius:3px;padding:0 1
 .dcf{flex-wrap:wrap;width:auto;margin:10px 0 0}.dcf .segbtn i{font-style:normal;opacity:.7;margin-left:4px;font-size:11px}
 
 .dcs{margin:8px 0 0 18px;padding:0;font-size:13px}.dcs li{margin:6px 0}.dcs a{color:var(--teal);font-weight:700}
+
+#abExpected .cmp{margin:8px 0 0;font-size:13px;line-height:1.45}#abExpected .cmpv{color:var(--mut);margin-top:2px}#abExpected .cmpm{margin-top:10px;font-weight:700}
+#ageLine{margin-top:6px;font-size:12.5px;flex-wrap:wrap;gap:4px}

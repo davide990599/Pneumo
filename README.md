@@ -4,7 +4,7 @@ PWA statica single-page per l’interpretazione dell’emogasanalisi:
 
 - **PaO2 corretta per ipocapnia** (formula di Mays, solo con PaCO2 < 40 mmHg)
 - **Rapporto P/F** con classificazione Berlin e **gradiente A-a** (R 0,8 · PB 760)
-- **Compenso acido-base atteso**: Winter, 0,7 per l’alcalosi metabolica, regole 1/2/4/4 per i disturbi respiratori acuti/cronici, rilevazione disturbo misto
+- **Compenso acido-base atteso** per i quattro disturbi primari: acidosi metabolica (1,2 mmHg di PaCO2 per mEq/L di HCO3⁻, equivalente a Winter), alcalosi metabolica (0,7), acidosi respiratoria (acuta +1, cronica +3,5 mEq/L di HCO3⁻ ogni 10 mmHg di PaCO2) e alcalosi respiratoria (acuta −2, cronica −5), con i limiti di compenso. Modalità Auto (classifica acuta, cronica, intermedia o disturbo misto), Acuto o Cronico; mostra solo la regola del disturbo in corso e controlla la coerenza con Henderson-Hasselbalch
 - **Mappa di Davenport interattiva** (trascinamento touch/mouse + frecce da tastiera)
 - **Archivio casi** in localStorage: crea/aggiorna/duplica/elimina con undo, ricerca, filtri, ordinamenti, viste salvate, riordino drag, selezione multipla, export/import JSON
 - **PWA installabile**: manifest, icone PNG incluse, service worker con cache offline, tema chiaro/scuro
@@ -15,9 +15,9 @@ PWA statica single-page per l’interpretazione dell’emogasanalisi:
 
 Quattro aree in alto, una scheda alla volta:
 
-- **Reparto**: **Emogas** (referto, Cosa fare, Acido-base con mappa di Davenport e formule a scomparsa), **Polmonite** (CAP, HAP, VAP: terapia empirica e mirata), **Casi** (archivio).
+- **Reparto**: **Emogas** (referto, Cosa fare, Acido-base (mappa di Davenport e formule restano nel codice ma sono nascoste)), **Polmonite** (CAP, HAP, VAP: terapia empirica e mirata), **Casi** (archivio).
 - **Ambulatorio**: **BPCO** (GOLD 2027) e **Asma** (GINA 2026).
-- **Strumenti**: **Calcolatori** (CURB-65, PSI/PORT, qSOFA, Wells, PERC, sPESI, ROX, PBW/volume corrente, BODE, 6MWT, Light, eGFR, BMI, pack-years), **Do Not Crush** (ricerca tra 1.246 confezioni: si possono frantumare o aprire?), **Note** e **Foto e video**.
+- **Strumenti**: **Calcolatori** (Henderson-Hasselbalch, PaO2 e SpO2 attese per età, CURB-65, PSI/PORT, qSOFA, Wells, PERC, sPESI, ROX, PBW/volume corrente, BODE, 6MWT, Light, eGFR, BMI, pack-years), **Do Not Crush** (ricerca tra 1.246 confezioni: si possono frantumare o aprire?), **Note** e **Foto e video**.
 - **Rubrica**: numeri interni dei reparti.
 
 Note, foto, video e rubrica restano **solo sul dispositivo** (IndexedDB e localStorage del browser): non passano da alcun server e non fanno parte del repository. Non sono cifrati: non salvare dati che identifichino pazienti. Se si cancellano i dati del sito dal browser vanno persi, quindi usare ogni tanto il backup (.zip) nella sezione Foto e video.

@@ -292,10 +292,47 @@ function init(){
   $("rAdd").addEventListener("click",addRub);$("rExp").addEventListener("click",exportRub);
   $("rImp").addEventListener("change",e=>{if(e.target.files[0])importRub(e.target.files[0]);e.target.value="";});
   $("rList").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d&&confirm("Eliminare questo numero?")){rub=rub.filter(r=>r.id!==d.dataset.del);store.set(RK,rub);renderRub();}});
-  const base=renderClinical;renderClinical=function(){base.apply(this,arguments);try{renderTherapy();}catch(e){}};
+  /* età: PaO2 attesa = 109 − 0,43 × età (± 4) e SpO2 attesa */
+  const sat=p=>100/(1+23400/(p*p*p+150*p)),fm=x=>(Math.round(x*10)/10).toString().replace(".",",");
+  $("in-fio2").insertAdjacentHTML("afterend",'<label for="in-age">Età (anni) · opzionale</label><input id="in-age" type="number" inputmode="decimal" step="1" min="1" max="110" placeholder="es. 60">');
+  $("oxAa").insertAdjacentHTML("afterend",'<div class="pf" id="ageLine"></div>');
+  const ageSaved=store.get("pneumo-age",null);if(ageSaved)$("in-age").value=ageSaved;
+  function renderAge(){const el=$("ageLine");if(!el)return;const a=num("in-age");
+    if(a==null||a<=0){el.style.display="none";el.innerHTML="";return;}
+    const p=109-0.43*a,pa=state.inputs.pao2;let s=`PaO2 attesa per l’età: 109 − 0,43 × ${fm(a)} = <b>${fm(p)}</b> ± 4 mmHg · SpO2 attesa ≈ ${fm(sat(p))}%`;
+    if(pa!=null){const d=pa-p;s+=` · misurata ${fm(pa)}: ${Math.abs(d)<=4?"nell’atteso":d<0?"sotto l’atteso di "+fm(-d):"sopra l’atteso di "+fm(d)}`;}
+    el.style.display="flex";el.innerHTML=s;}
+  $("in-age").addEventListener("input",()=>{const v=num("in-age");store.set("pneumo-age",v==null?null:v);renderAge();});
+  const base=renderClinical;renderClinical=function(){base.apply(this,arguments);try{renderTherapy();}catch(e){}try{renderAge();}catch(e){}};
   let v=store.get("pneumo-view","emogas");if(HASH[location.hash])v=HASH[location.hash];if(!VIEWS[v])v="emogas";
-  setView(v);renderTherapy();Polmonite.render();upd();renderRub();
+  setView(v);renderTherapy();renderAge();Polmonite.render();upd();renderRub();
   document.querySelectorAll("#terapia .reveal,#ambulatorio .reveal,#rubrica .reveal,#polmonite .reveal,details .reveal").forEach(el=>el.classList.add("in"));
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+// --- SISTEMA DI AGGIORNAMENTO AUTOMATICO (definitivo) ---
+const GITHUB_USERNAME = 'davide990599';
+const GITHUB_REPO = 'Pneumo-apk';      // repo PUBBLICO con le release
+const APP_VERSION = 'v1.8';            // versione di QUESTA app
+
+async function checkForUpdates() {
+  try {
+    const r = await fetch('https://api.github.com/repos/' + GITHUB_USERNAME + '/' + GITHUB_REPO + '/releases/latest');
+    if (!r.ok) return;                          // nessuna release: silenzio
+    const data = await r.json();
+    if (!data.tag_name) return;
+    if (data.tag_name === APP_VERSION) return;  // già aggiornata: silenzio
+    const apk = (data.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+    if (!apk) return;                           // release senza APK: silenzio
+    const modal = document.getElementById('update-modal');
+    const link = document.getElementById('download-link');
+    if (!modal || !link) return;
+    const p = modal.querySelector('p');
+    if (p) p.textContent = 'È disponibile la versione ' + data.tag_name + ' di Pneumo. Vuoi scaricarla e installarla?';
+    link.href = apk.browser_download_url;
+    link.target = '_blank';                     // download nel browser esterno
+    modal.style.display = 'flex';               // unico avviso: popup aggiornamento
+  } catch (e) { /* silenzio */ }
+}
+window.addEventListener('load', checkForUpdates);
+// -------------------------------------------------------

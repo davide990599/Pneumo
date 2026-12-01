@@ -15,6 +15,73 @@ const UU=[["mm","urea mmol/L"],["bun","BUN mg/dL"],["ur","urea mg/dL"]];
 const SEX=["sex","Sesso","s","",[["m","Maschio"],["f","Femmina"]]];
 
 const C=[
+/* ---------- EMOGAS ---------- */
+{id:"hh",cat:"Emogas",name:"Henderson-Hasselbalch",desc:"Calcola pH, [H⁺], HCO3⁻ o PaCO2 con le formule dirette e inverse",
+ f:[["tgt","Cosa vuoi calcolare","s","",[["ph","pH e [H⁺] (da HCO3⁻ e PaCO2)"],["hco3","HCO3⁻ (da pH o [H⁺] e PaCO2)"],["pco2","PaCO2 (da pH o [H⁺] e HCO3⁻)"],["conv","Solo conversione pH ↔ [H⁺]"]]],["ph","pH","n","7.40"],["h","[H⁺] (nmol/L)","n","40"],["hco3","HCO3⁻ (mmol/L)","n","24"],["pco2","PaCO2 (mmHg)","n","40"]],
+ run(v){
+  const T=v.tgt,toH=p=>Math.pow(10,9-p),fromH=x=>9-Math.log10(x);
+  let ph=v.ph,h=v.h,b=v.hco3,c=v.pco2;const X=[];
+  const need=m=>R("mut","","Inserisci "+m+".");
+  const hasA=n(ph)||(n(h)&&h>0);
+  if(!n(ph)&&n(h)&&h>0)ph=fromH(h);
+  if(T==="conv"){
+    if(!hasA)return need("il pH oppure la [H⁺]");
+    const hh=n(v.ph)?toH(v.ph):h,pp=n(v.ph)?v.ph:fromH(h);
+    return R("info",n(v.ph)?`${hh.toFixed(1).replace(".",",")} nmol/L`:`pH ${pp.toFixed(2)}`,n(v.ph)?`pH ${pp} ↔ [H⁺] ${hh.toFixed(1).replace(".",",")} nmol/L`:`[H⁺] ${f1(hh)} nmol/L ↔ pH ${pp.toFixed(2)}`,[L("info","Formule","[H⁺] (nmol/L) = 10^(9 − pH) · pH = 9 − log10([H⁺])"),L("mut","Riferimento","pH 7,40 ≈ 40 nmol/L; il pH normale 7,35–7,45 corrisponde a circa 35–45 nmol/L.")]);
+  }
+  let big,head,tone="info",desc="",check=null;
+  if(T==="ph"){
+    if(!n(b)||!n(c)||b<=0||c<=0)return need("HCO3⁻ e PaCO2 (maggiori di zero)");
+    ph=6.1+Math.log10(b/(0.03*c));h=toH(ph);
+    big="pH "+ph.toFixed(2);head=`[H⁺] ${f1(h)} nmol/L`;tone=ph<7.35||ph>7.45?"warn":"ok";
+    desc=ph<7.35?"Acidemia (pH <7,35).":ph>7.45?"Alcalemia (pH >7,45).":"pH nei limiti (7,35–7,45).";
+    X.push(L("info","Formula diretta",`pH = 6,1 + log10( HCO3⁻ / (0,03 × PaCO2) ) = 6,1 + log10( ${f1(b)} / (0,03 × ${f1(c)}) ) = <b>${ph.toFixed(2)}</b>`));
+    X.push(L("info","Da pH a [H⁺]",`[H⁺] = 10^(9 − ${ph.toFixed(3)}) = <b>${f1(h)}</b> nmol/L`));
+    X.push(L("mut","Henderson (approssimata)",`[H⁺] = 24 × PaCO2 / HCO3⁻ = <b>${f1(24*c/b)}</b> nmol/L`));
+    if(n(v.ph))check=[ph,v.ph,"pH"];
+  }else if(T==="hco3"){
+    if(!hasA)return need("il pH oppure la [H⁺]");if(!n(c)||c<=0)return need("la PaCO2");
+    b=0.03*c*Math.pow(10,ph-6.1);h=toH(ph);
+    big=f1(b)+" mmol/L";head="HCO3⁻ calcolato";tone=b<22||b>26?"warn":"ok";
+    desc=b<22?"Sotto l’intervallo di riferimento (22–26 mmol/L).":b>26?"Sopra l’intervallo di riferimento (22–26 mmol/L).":"Nell’intervallo di riferimento (22–26 mmol/L).";
+    X.push(L("info","Formula inversa",`HCO3⁻ = 0,03 × PaCO2 × 10^(pH − 6,1) = 0,03 × ${f1(c)} × 10^(${ph.toFixed(2)} − 6,1) = <b>${f1(b)}</b> mmol/L`));
+    X.push(L("mut","Henderson (approssimata)",`HCO3⁻ = 24 × PaCO2 / [H⁺] = 24 × ${f1(c)} / ${f1(h)} = <b>${f1(24*c/h)}</b> mmol/L`));
+    if(n(v.hco3))check=[b,v.hco3,"HCO3⁻"];
+  }else{
+    if(!hasA)return need("il pH oppure la [H⁺]");if(!n(b)||b<=0)return need("l’HCO3⁻");
+    c=b/(0.03*Math.pow(10,ph-6.1));h=toH(ph);
+    big=f1(c)+" mmHg";head="PaCO2 calcolata";tone=c>45||c<35?"warn":"ok";
+    desc=c>45?"Ipercapnia (PaCO2 >45 mmHg).":c<35?"Ipocapnia (PaCO2 <35 mmHg).":"Nell’intervallo di riferimento (35–45 mmHg).";
+    X.push(L("info","Formula inversa",`PaCO2 = HCO3⁻ / (0,03 × 10^(pH − 6,1)) = ${f1(b)} / (0,03 × 10^(${ph.toFixed(2)} − 6,1)) = <b>${f1(c)}</b> mmHg`));
+    X.push(L("mut","Henderson (approssimata)",`PaCO2 = [H⁺] × HCO3⁻ / 24 = ${f1(h)} × ${f1(b)} / 24 = <b>${f1(h*b/24)}</b> mmHg`));
+    if(n(v.pco2))check=[c,v.pco2,"PaCO2"];
+  }
+  if(check&&Math.abs(check[0]-check[1])>(check[2]==="pH"?0.03:Math.max(2,0.05*check[1])))X.unshift(L("warn","Valori non coerenti",`Il valore inserito per ${check[2]} (${f1(check[1])}) differisce dal calcolato (${f1(check[0])}): controlla i dati o il campione.`));
+  const bad=[(n(ph)&&(ph<6.8||ph>7.8))?"pH":null,(n(b)&&(b<3||b>60))?"HCO3⁻":null,(n(c)&&(c<10||c>150))?"PaCO2":null].filter(Boolean);
+  if(bad.length)X.unshift(L("warn","Fuori dal range fisiologico",bad.join(", ")+": controlla i valori inseriti."));
+  X.push(L("mut","Costanti","pK 6,1 e coefficiente di solubilità della CO2 0,03 mmol/L per mmHg (plasma a 37 °C)."));
+  return R(tone,big,head+". "+desc,X);
+ },
+ how:"pH = 6,1 + log10( HCO3⁻ / (0,03 × PaCO2) ). Inverse: HCO3⁻ = 0,03 × PaCO2 × 10^(pH − 6,1); PaCO2 = HCO3⁻ / (0,03 × 10^(pH − 6,1)). Conversione: [H⁺] (nmol/L) = 10^(9 − pH). Forma di Henderson approssimata: [H⁺] = 24 × PaCO2 / HCO3⁻.",src:"Henderson 1908; Hasselbalch 1916; testi di fisiologia e libro di emogasanalisi (Sgambato)."},
+
+{id:"eta",cat:"Emogas",name:"PaO2 e SpO2 attese per età",desc:"PaO2 = 109 − 0,43 × età (± 4) e saturazione attesa",
+ f:[["age","Età (anni)","n","60"],["pao2","PaO2 misurata (mmHg) · opzionale","n"],["spo2","SpO2 misurata (%) · opzionale","n"]],
+ run(v){
+  if(!n(v.age)||v.age<=0)return R("mut","","Inserisci l’età.");
+  const sat=p=>100/(1+23400/(p*p*p+150*p)),p=109-0.43*v.age,sd=4,s=sat(p),aa=v.age/4+4,X=[];
+  X.push(L("info","PaO2 attesa",`109 − 0,43 × ${f1(v.age)} = <b>${f1(p)}</b> ± 4 mmHg (intervallo ${f1(p-sd)}–${f1(p+sd)}).`));
+  X.push(L("info","SaO2 / SpO2 attesa",`<b>${f1(s)}%</b> (tra ${f1(sat(p-sd))}% e ${f1(sat(p+sd))}%). Derivata dalla PaO2 attesa con la curva di dissociazione di Severinghaus (pH 7,40, 37 °C): non esiste una formula ufficiale che dia la SpO2 direttamente dall’età.`));
+  X.push(L("info","Gradiente A-a atteso (aria ambiente)",`età/4 + 4 = <b>${f1(aa)}</b> mmHg`));
+  X.push(L("mut","Soglia di insufficienza respiratoria",`PaO2 <60 mmHg in aria ambiente, che corrisponde a una SaO2 di circa ${f1(sat(60))}%.`));
+  let tone="info";
+  if(n(v.pao2)){const d=v.pao2-p;const lo=d<-sd;X.push(L(lo?"warn":"ok","PaO2 misurata "+f1(v.pao2)+" mmHg",`${d>=0?"+":"−"}${f1(Math.abs(d))} mmHg rispetto all’attesa. SaO2 calcolata: ${f1(sat(v.pao2))}%.`));if(lo)tone="warn";}
+  if(n(v.spo2)){const d=v.spo2-s;const lo=d<-3;X.push(L(lo?"warn":"ok","SpO2 misurata "+f1(v.spo2)+"%",`${d>=0?"+":"−"}${f1(Math.abs(d))} punti rispetto all’attesa. Il saturimetro ha una tolleranza di alcuni punti percentuali.`));if(lo)tone="warn";}
+  if(v.age<14||v.age>84)X.push(L("warn","Età fuori dal campione","L’equazione deriva da adulti sani di circa 14–84 anni: usa il risultato con cautela."));
+  X.push(L("mut","Ricorda","Valori per adulti sani, a riposo, in aria ambiente. Con ossigeno, pneumopatia, anemia o emoglobine patologiche (COHb, MetHb) la SpO2 non corrisponde alla PaO2."));
+  return R(tone,f1(p)+" mmHg",`PaO2 attesa ${f1(p)} ± 4 mmHg · SpO2 attesa ≈ ${f1(s)}%`,X);
+ },
+ how:"PaO2 attesa = 109 − 0,43 × età (± 4). SaO2 attesa = 100 / (1 + 23400 / (PaO2³ + 150 × PaO2)) (Severinghaus 1979). Gradiente A-a atteso = età/4 + 4.",src:"Sorbini et al., Respiration 1968; Severinghaus, J Appl Physiol 1979."},
+
 /* ---------- POLMONITE ---------- */
 {id:"curb",cat:"Polmonite",name:"CURB-65",desc:"Gravità della CAP e sede di cura",
  f:[["conf","Confusione di nuova insorgenza","c"],["urea","Urea / azotemia","n","",UU],["rr","Frequenza respiratoria (atti/min)","n"],["sbp","PAS (mmHg)","n"],["dbp","PAD (mmHg)","n"],["age","Età (anni)","n"]],

@@ -1,4 +1,4 @@
-const VERSION = "pneumo-v1.7.1";
+const VERSION = "pneumo-v1.8.0";
 const ROOT = new URL("./", self.location).href;
 const SHELL = [ROOT, ROOT + "index.html", ROOT + "manifest.webmanifest", ROOT + "extra.js", ROOT + "polmonite.js", ROOT + "calc.js", ROOT + "libreria.js", ROOT + "donotcrush.js", ROOT + "dnc.js", ROOT + "extra.css", ROOT + "icon.svg", ROOT + "icon-192.png", ROOT + "icon-512.png", ROOT + "icon-maskable-512.png", ROOT + "apple-touch-icon.png"];
 
