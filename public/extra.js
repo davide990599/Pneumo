@@ -122,15 +122,24 @@ const DEV=`<details><summary>Dispositivi O₂: flussi e FiO2 indicative</summary
 <div class="src">Fonti: BTS 2017; GOLD 2027 (Fig. 4.6–4.10). I flussi Venturi sono uno schema di riferimento: vale l’etichetta del dispositivo del tuo ospedale.</div></details>`;
 
 /* ===== AMBULATORIO · BPCO (GOLD 2027) ===== */
+function qcopd(mm,cat,sg){
+  const L=[];let sym=false,any=false;
+  if(mm!=null){if(mm<0||mm>4||!Number.isInteger(mm))L.push("mMRC fuori range (0–4): ignorato.");else{any=true;if(mm>=2)sym=true;L.push(`<b>mMRC ${mm}</b>: ${mm>=2?"dispnea importante (≥2: più sintomi, soglia GOLD)":"poca dispnea (0–1)"}.`);}}
+  if(cat!=null){if(cat<0||cat>40)L.push("CAAT/CAT fuori range (0–40): ignorato.");else{any=true;if(cat>=10)sym=true;L.push(`<b>CAAT/CAT ${cat}</b>: impatto ${cat<10?"basso (&lt;10)":cat<=20?"medio (10–20)":cat<=30?"alto (21–30)":"molto alto (31–40)"}${cat>=10?"; ≥10 = più sintomi (soglia GOLD)":""}.`);}}
+  if(sg!=null){if(sg<0||sg>100)L.push("SGRQ fuori range (0–100): ignorato.");else{any=true;if(sg>=25)sym=true;L.push(`<b>SGRQ ${sg}</b>: ${sg>=25?"≥25 = più sintomi (equivale a CAAT/CAT ≥10 per GOLD)":"&lt;25 = meno sintomi"}.`);}}
+  return{any:any,sym:sym,block:any?blk(sym?"warn":"ok","Questionari (GOLD 2027)",ul(L)+`<div>Carico di sintomi: <b>${sym?"più sintomi (gruppi B/E)":"meno sintomi (gruppo A)"}</b>.</div>`):""};
+}
 function copd(){
-  const r=num("cp-r"),f=num("cp-f"),mm=num("cp-mm"),cat=num("cp-cat"),exm=num("cp-exm")||0,exs=num("cp-exs")||0,eos=num("cp-eos"),pao2=num("cp-pao2"),th=$("cp-th").value;
+  const r=num("cp-r"),f=num("cp-f"),mm=num("cp-mm"),cat=num("cp-cat"),sg=num("cp-sgrq"),exm=num("cp-exm")||0,exs=num("cp-exs")||0,eos=num("cp-eos"),pao2=num("cp-pao2"),th=$("cp-th").value;
   const asma=chk("cp-asma"),bc=chk("cp-bc"),pna=chk("cp-pna"),exf=chk("cp-exf"),ipo=chk("cp-cor"),o=[];let H;
-  if(r==null)return blk("mut","Dati insufficienti","Inserisci almeno FEV1/FVC post-broncodilatatore.");
-  if(r>=0.70)return sum("ok","FEV1/FVC post-BD ≥0,70: BPCO non confermata")+blk("info","Possibile pre-BPCO (GOLD 2027)",ul(["Con fattori di rischio (fumo, biomasse, esposizioni professionali, eventi respiratori precoci) e sintomi, alterazioni strutturali alla TC o alterazioni funzionali: <b>pre-BPCO</b>. Non è ancora BPCO: monitora con valutazione clinica e spirometria di controllo.","Gruppi: PRISm (FEV1 post-BD &lt;80%); limitazione borderline (rapporto sotto il limite inferiore della norma, o &lt;0,70 pre-BD ma ≥0,70 post-BD); enfisema o ispessimento bronchiale alla TC; fumatori o esposti a biomasse con tosse e catarro cronici; fumatori o esposti a biomasse con DLCO isolatamente bassa.","Escludi asma, bronchiectasie, cardiopatia, obesità, deconditioning. Spirometria sempre post-broncodilatatore. Per la diagnosi di BPCO resta il criterio FEV1/FVC post-BD &lt;0,70."]));
+  const Q=qcopd(mm,cat,sg);
+  if(r==null)return blk("mut","Dati insufficienti","Inserisci almeno FEV1/FVC post-broncodilatatore.")+Q.block;
+  if(r>=0.70)return sum("ok","FEV1/FVC post-BD ≥0,70: BPCO non confermata")+blk("info","Possibile pre-BPCO (GOLD 2027)",ul(["Con fattori di rischio (fumo, biomasse, esposizioni professionali, eventi respiratori precoci) e sintomi, alterazioni strutturali alla TC o alterazioni funzionali: <b>pre-BPCO</b>. Non è ancora BPCO: monitora con valutazione clinica e spirometria di controllo.","Gruppi: PRISm (FEV1 post-BD &lt;80%); limitazione borderline (rapporto sotto il limite inferiore della norma, o &lt;0,70 pre-BD ma ≥0,70 post-BD); enfisema o ispessimento bronchiale alla TC; fumatori o esposti a biomasse con tosse e catarro cronici; fumatori o esposti a biomasse con DLCO isolatamente bassa.","Escludi asma, bronchiectasie, cardiopatia, obesità, deconditioning. Spirometria sempre post-broncodilatatore. Per la diagnosi di BPCO resta il criterio FEV1/FVC post-BD &lt;0,70."]))+Q.block;
   const g=f==null?"—":f>=80?"GOLD 1 (lieve)":f>=50?"GOLD 2 (moderato)":f>=30?"GOLD 3 (grave)":"GOLD 4 (molto grave)";
-  const ex=exm+exs,sym=(mm!=null&&mm>=2)||(cat!=null&&cat>=10),grp=ex>=1?"E":sym?"B":"A";
+  const ex=exm+exs,sym=Q.sym,grp=ex>=1?"E":sym?"B":"A";
   o.push(blk("danger","Ostruzione persistente confermata",`FEV1/FVC post-BD &lt;0,70. ${f!=null?`Grado: <b>${g}</b> (FEV1 ${f}%).`:"Inserisci il FEV1 post-BD per il grado."}`));
-  o.push(blk(grp==="E"?"danger":grp==="B"?"warn":"ok",`Gruppo ${grp}`,grp==="E"?"≥1 riacutizzazione moderata o grave nell’ultimo anno (GOLD 2027).":grp==="B"?"Nessuna riacutizzazione, ma mMRC ≥2 o CAAT ≥10.":"Nessuna riacutizzazione, mMRC 0–1 e CAAT &lt;10."));
+  o.push(blk(grp==="E"?"danger":grp==="B"?"warn":"ok",`Gruppo ${grp}`,grp==="E"?"≥1 riacutizzazione moderata o grave nell’ultimo anno (GOLD 2027).":grp==="B"?"Nessuna riacutizzazione, ma mMRC ≥2, CAAT/CAT ≥10 o SGRQ ≥25.":"Nessuna riacutizzazione, mMRC 0–1, CAAT/CAT &lt;10 e SGRQ &lt;25."));
+  if(Q.any)o.push(Q.block);
   /* fattori ICS - Fig 3.10 */
   const strong=exs>=1||exm>=2||(eos!=null&&eos>=300)||asma,against=pna||(eos!=null&&eos<100),mid=(exm===1&&exs===0)||(eos!=null&&eos>=100&&eos<300);
   const icsTxt=against?"<b>sfavorevole</b> all’ICS ("+[pna?"polmoniti ricorrenti":"",eos!=null&&eos<100?"eosinofili &lt;100":""].filter(Boolean).join(", ")+")":strong?"<b>fortemente a favore</b> dell’ICS ("+[exs>=1?"ricovero":"",exm>=2?"≥2 moderate/anno":"",eos>=300?`eosinofili ${eos}`:"",asma?"asma":""].filter(Boolean).join(", ")+")":mid?"<b>a favore</b> dell’ICS (1 moderata/anno o eosinofili 100–299)":"serve la conta degli eosinofili";
@@ -180,7 +189,15 @@ function copd(){
 /* ===== AMBULATORIO · ASMA (GINA 2026) ===== */
 function asthma(){
   const st=parseInt($("as-st").value,10),tk=$("as-tk").value,fev=num("as-fev"),eos=num("as-eos"),feno=num("as-feno"),ocs=num("as-ocs")||0,dx=$("as-dx").value,fq=$("as-fq").value;
-  const sc=["as-c1","as-c2","as-c3","as-c4"].filter(chk).length,atop=chk("as-atop"),fum=chk("as-fum"),o=[];
+  const gSc=["as-c1","as-c2","as-c3","as-c4"].filter(chk).length,atop=chk("as-atop"),fum=chk("as-fum"),o=[];
+  const act=num("as-act"),acq=num("as-acq"),Ql=[],cats=[];
+  if(act!=null){if(act<5||act>25||!Number.isInteger(act))Ql.push("ACT fuori range (5–25, numero intero): ignorato.");else{const c=act>=20?0:act>=16?1:2;cats.push(c);Ql.push(`<b>ACT ${act}</b>: ${c===0?"ben controllata (20–25)":c===1?"non ben controllata (16–19)":"molto scarsamente controllata (5–15)"}.`);}}
+  if(acq!=null){if(acq<0||acq>6)Ql.push("ACQ fuori range (0–6): ignorato.");else{const c=acq<=0.75?0:acq>=1.5?2:1;cats.push(c);Ql.push(`<b>ACQ ${String(acq).replace(".",",")}</b>: ${c===0?"ben controllata (≤0,75)":c===2?"non controllata (≥1,5)":"zona grigia (0,75–1,5): parzialmente controllata"}.`);}}
+  if(!cats.length||gSc>0){const c=gSc===0?0:gSc<=2?1:2;cats.push(c);Ql.push(`<b>GINA ${gSc}/4</b>: ${c===0?"ben controllata":c===1?"parzialmente controllata":"non controllata"}.`);}
+  const lvl=Math.max.apply(null,cats),sc=lvl===0?0:lvl===1?1:3;
+  if(cats.length>1&&Math.max.apply(null,cats)-Math.min.apply(null,cats)>=2)Ql.push("Gli strumenti non concordano: ricontrolla le risposte e valuta clinicamente.");
+  const RF=[["as-r1","≥1 riacutizzazione grave nell’ultimo anno: rivedi trigger, aderenza e tecnica; se sei in Track 2 passa a Track 1 (riduce le riacutizzazioni)."],["as-r2","Intubazione o terapia intensiva per asma: rischio molto alto, seguimento specialistico."],["as-r3","Uso eccessivo di SABA: passa a un reliever con ICS (Track 1, ICS-formoterolo al bisogno)."],["as-r4","ICS non prescritto o aderenza/tecnica inadeguate: verifica prescrizione, aderenza e tecnica inalatoria."],["as-r5","Comorbilità (obesità, rinosinusite, reflusso, allergia alimentare, gravidanza): trattale."],["as-r6","Eosinofili o FeNO elevati: asma di tipo 2; nell’asma grave valuta i biologici."],["as-r7","Problemi psicosociali importanti: offri supporto e semplifica il regime."]].filter(function(x){return chk(x[0]);});
+  const hasRisk=RF.length>0||(num("as-ocs")||0)>=1||(num("as-fev")!=null&&num("as-fev")<60);
   const T1=["—","ICS-formoterolo a basso dosaggio <b>al bisogno</b> (AIR-only)","ICS-formoterolo a basso dosaggio <b>al bisogno</b> (AIR-only)","<b>MART</b> con ICS-formoterolo a basso dosaggio (mantenimento 1 puff mattina e sera + al bisogno)","<b>MART</b> con ICS-formoterolo a dose media (2 puff mattina e sera + al bisogno)","Step 4 + <b>LAMA</b>; invio per fenotipizzazione; valuta ICS-formoterolo ad alto dosaggio di mantenimento e <b>biologico</b>"];
   const T2=["—","ICS-SABA al bisogno (o SABA con ICS a ogni assunzione)","ICS a basso dosaggio di mantenimento + ICS-SABA o SABA al bisogno","ICS-LABA a basso dosaggio + ICS-SABA o SABA al bisogno","ICS-LABA a dose media + ICS-SABA o SABA al bisogno","Step 4 + <b>LAMA</b>; invio per fenotipizzazione; valuta ICS-LABA ad alto dosaggio e <b>biologico</b>"];
   const T=tk==="1"?T1:T2;let H;
@@ -194,8 +211,12 @@ function asthma(){
     H=`Inizio terapia · ${m[1]} → ${T1[s0].replace(/<\/?b>/g,"")}`;
     o.push(blk("info",`Terapia iniziale (GINA Box 4-4, ${m[1]})`,ul([T1[s0],alt,"Dopo una riacutizzazione in chi non assume terapia: inizia di solito allo Step 4, meglio con MART.","Mai SABA da solo."])));
   }else{
-    o.push(blk(ct,`Asma ${ctl}`,`Sintomi ${sc}/4 (diurni &gt;2/sett, risvegli notturni, sollievo &gt;2/sett, limitazione).${ocs>=1?" ≥1 ciclo di OCS nell’ultimo anno: rischio di riacutizzazione.":""}`));
-    if(sc===0&&ocs===0){
+    o.push(blk(ct,`Asma ${ctl}`,ul(Ql)+(ocs>=1?"<div>≥1 ciclo di OCS nell’ultimo anno: rischio di riacutizzazione.</div>":"")+"<div class=\"mut\">ACT non è validato con ICS-formoterolo al bisogno: se c’è uso frequente del reliever o riacutizzazioni, valuta il rischio a parte (GINA 2026).</div>"));
+    if(RF.length)o.push(blk("warn","Rischio futuro di riacutizzazioni: aumentato",ul(RF.map(function(x){return x[1];}))));
+    if(sc===0&&ocs===0&&hasRisk){
+      H=`Ben controllata ma rischio aumentato · mantieni Step ${st} · step-down con cautela`;
+      o.push(blk("warn",`Mantieni Step ${st}`,ul([T[st],"Con fattori di rischio di riacutizzazione lo step-down va fatto solo con stretta supervisione, dopo aver trattato i fattori modificabili.","<b>Non sospendere mai l’ICS</b>."])));
+    }else if(sc===0&&ocs===0){
       H=`Ben controllata · mantieni Step ${st} · step-down dopo 2–3 mesi`;
       o.push(blk("ok",`Mantieni Step ${st}`,ul([T[st],"Dopo 2–3 mesi di buon controllo: step-down graduale alla dose minima efficace, con piano d’azione scritto e rivalutazione.","<b>Non sospendere mai l’ICS</b> (salvo breve pausa per confermare la diagnosi)."])));
     }else{
@@ -242,7 +263,7 @@ function build(){
   $("polmonite").innerHTML=Polmonite.html();
   $("ambulatorio").innerHTML=`<div id="cardCopd" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> BPCO · GOLD 2027</h2><div class="sub">Diagnosi, gruppo ABE e terapia iniziale o di follow-up.</div>
    <div class="row">${field("cp-r","FEV1/FVC post-BD","0.62","0.01")}${field("cp-f","FEV1 post-BD (% teorico)","55")}</div>
-   <div class="row"><div><label for="cp-mm">mMRC</label><select id="cp-mm">${opt([["","—"],[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]])}</select></div>${field("cp-cat","CAAT (ex CAT, 0–40)","12")}</div>
+   <div class="qgrp"><div class="qh">Questionari · inserisci solo il punteggio</div><div class="row"><div><label for="cp-mm">mMRC (grado 0–4)</label><select id="cp-mm">${opt([["","—"],[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"]])}</select></div>${field("cp-cat","CAAT/CAT (0–40)","12")}</div><div class="row">${field("cp-sgrq","SGRQ totale (0–100) · opzionale","")}<div></div></div><div class="src">Usa le versioni ufficiali italiane (CAAT/CAT: <a href="https://www.catestonline.org" target="_blank" rel="noopener">catestonline.org</a>; SGRQ: St George’s, Università di Londra). L’app non riproduce le domande, protette da copyright: calcola solo il significato del punteggio.</div></div>
    <div class="row">${field("cp-exm","Riacutiz. moderate (12 mesi)","0")}${field("cp-exs","Riacutiz. con ricovero","0")}</div>
    <div class="row">${field("cp-eos","Eosinofili (/µL)","200")}${field("cp-pao2","PaO2 a riposo stabile (mmHg)","60")}</div>
    ${sel("cp-th","Terapia di mantenimento attuale",[["none","Nessuna (naïve)"],["laba","LABA"],["lama","LAMA"],["labalama","LABA+LAMA"],["labaics","LABA+ICS"],["triple","LABA+LAMA+ICS"]])}
@@ -251,11 +272,14 @@ function build(){
   <div id="cardAsma" class="card reveal" style="margin-top:16px"><h2><span class="tag">Ambulatorio</span> Asma · GINA 2026</h2><div class="sub">Adulti e adolescenti ≥12 anni: diagnosi, controllo e step.</div>
    <div class="row">${sel("as-dx","Diagnosi",[["no","Non ancora confermata"],["si","Confermata"]])}${sel("as-st","Step attuale",[[0,"Nessun trattamento"],[1,"Step 1"],[2,"Step 2"],[3,"Step 3"],[4,"Step 4"],[5,"Step 5"]])}</div>
    <div class="row">${sel("as-tk","Track",[["1","Track 1 · ICS-formoterolo"],["2","Track 2 · SABA/ICS-SABA"]])}${sel("as-fq","Se non in terapia: sintomi",[["a","≤2 giorni/sett"],["b","&lt;3–5 giorni/sett, FEV1 normale o poco ridotto"],["c","≥4 giorni/sett, o risvegli ≥1/sett, o FEV1 bassa"],["d","Quotidiani o risvegli ≥1/sett con FEV1 bassa"]])}</div>
-   <label>Controllo, ultime 4 settimane (se in terapia)</label>${cb("as-c1","Sintomi diurni &gt;2 volte/settimana")}${cb("as-c2","Risvegli notturni")}${cb("as-c3","Sollievo &gt;2 volte/settimana")}${cb("as-c4","Limitazione delle attività")}
+   <div class="qgrp"><div class="qh">Questionari · inserisci solo il punteggio</div><div class="row">${field("as-act","ACT (5–25)","")}${field("as-acq","ACQ (media 0–6)","","0.01")}</div><div class="src">ACT: <a href="https://www.asthmacontroltest.com" target="_blank" rel="noopener">asthmacontroltest.com</a>. ACQ: richiede il permesso dell’autrice (E. Juniper). L’app non riproduce le domande, protette da copyright. Il livello di controllo è il <b>più sfavorevole</b> tra gli strumenti compilati.</div></div>
+   <label>GINA: 4 domande sul controllo (ultime 4 settimane)</label>${cb("as-c1","Sintomi diurni &gt;2 volte/settimana")}${cb("as-c2","Risvegli notturni")}${cb("as-c3","Sollievo &gt;2 volte/settimana")}${cb("as-c4","Limitazione delle attività")}
    <div class="row">${field("as-ocs","Cicli OCS (12 mesi)","0")}${field("as-fev","FEV1 (% teorico)","80")}</div>
    <div class="row">${field("as-eos","Eosinofili (/µL)","250")}${field("as-feno","FeNO (ppb)","30")}</div>
    ${cb("as-atop","Allergia sensibilizzante")}${cb("as-fum","Fumatore o ex fumatore")}
-   <div id="asOut" style="margin-top:12px"></div></div>${DISC}`;
+   <details class="fold" style="margin-top:10px"><summary>Fattori di rischio di riacutizzazione (GINA)</summary><div class="dcd">${cb("as-r1","≥1 riacutizzazione grave nell’ultimo anno")}${cb("as-r2","Mai intubato o in terapia intensiva per asma")}${cb("as-r3","Uso eccessivo di SABA (≥3 confezioni all’anno)")}${cb("as-r4","ICS non prescritto, scarsa aderenza o tecnica inalatoria scorretta")}${cb("as-r5","Obesità, rinosinusite cronica, reflusso, allergia alimentare confermata o gravidanza")}${cb("as-r6","Eosinofili elevati o FeNO alto")}${cb("as-r7","Problemi psicologici o socioeconomici importanti")}</div></details>
+   <div id="asOut" style="margin-top:12px"></div></div>
+  <div id="cardOsas" class="card reveal" style="margin-top:16px"></div>${DISC}`;
   $("rubrica").innerHTML=`<div class="card reveal" style="margin-top:16px"><h2><span class="tag">Rubrica</span> Numeri utili del reparto</h2><div class="sub">Salvata solo su questo dispositivo. Tocca il numero per chiamare. Non inserire dati dei pazienti.</div>
    <div class="row"><div><label for="rn">Nome / servizio</label><input id="rn" type="text" placeholder="es. Guardia rianimazione"></div><div><label for="rw">Reparto</label><input id="rw" type="text" placeholder="es. Terapia intensiva"></div></div>
    <div class="row"><div><label for="rt">Telefono / interno</label><input id="rt" type="text" inputmode="tel" placeholder="es. 3456"></div><div><label for="ro">Note</label><input id="ro" type="text" placeholder="es. h24, solo urgenze"></div></div>
@@ -264,14 +288,14 @@ function build(){
 }
 
 /* ===== VISTE: aree in alto, una scheda alla volta ===== */
-const VIEWS={emogas:{a:"rep",l:"Emogas",s:["ossigeno","terapia","acido-base"]},polmonite:{a:"rep",l:"Polmonite",s:["polmonite"]},casi:{a:"rep",l:"Casi",s:["archivio"]},calcoli:{a:"str",l:"Calcolatori",s:["calcoli"]},note:{a:"str",l:"Note",s:["note"]},media:{a:"str",l:"Foto e video",s:["media"]},dnc:{a:"str",l:"Do Not Crush",s:["dnc"]},copd:{a:"amb",l:"BPCO",s:["ambulatorio"],c:"cardCopd"},asma:{a:"amb",l:"Asma",s:["ambulatorio"],c:"cardAsma"},rubrica:{a:"rub",l:"Rubrica",s:["rubrica"]}};
-const AREAS={rep:{l:"Reparto",v:["emogas","polmonite","casi"]},amb:{l:"Ambulatorio",v:["copd","asma"]},str:{l:"Strumenti",v:["calcoli","dnc","note","media"]},rub:{l:"Rubrica",v:["rubrica"]}};
+const VIEWS={emogas:{a:"rep",l:"Emogas",s:["ossigeno","terapia","acido-base"]},polmonite:{a:"rep",l:"Polmonite",s:["polmonite"]},casi:{a:"rep",l:"Casi",s:["archivio"]},calcoli:{a:"str",l:"Calcolatori",s:["calcoli"]},note:{a:"str",l:"Note",s:["note"]},media:{a:"str",l:"Foto e video",s:["media"]},dnc:{a:"str",l:"Do Not Crush",s:["dnc"]},copd:{a:"amb",l:"BPCO",s:["ambulatorio"],c:"cardCopd"},asma:{a:"amb",l:"Asma",s:["ambulatorio"],c:"cardAsma"},osas:{a:"amb",l:"OSAS",s:["ambulatorio"],c:"cardOsas"},rubrica:{a:"rub",l:"Rubrica",s:["rubrica"]}};
+const AREAS={rep:{l:"Reparto",v:["emogas","polmonite","casi"]},amb:{l:"Ambulatorio",v:["copd","asma","osas"]},str:{l:"Strumenti",v:["calcoli","dnc","note","media"]},rub:{l:"Rubrica",v:["rubrica"]}};
 const ALL=["ossigeno","terapia","acido-base","polmonite","calcoli","note","media","dnc","archivio","ambulatorio","rubrica"];
 const HASH={"#ossigeno":"emogas","#terapia":"emogas","#acido-base":"emogas","#polmonite":"polmonite","#archivio":"casi","#ambulatorio":"copd","#rubrica":"rubrica","#calcoli":"calcoli","#note":"note","#media":"media","#dnc":"dnc"};
 function setView(v){
   const V=VIEWS[v]||VIEWS.emogas,A=AREAS[V.a];
   ALL.forEach(id=>{const e=$(id);if(e)e.hidden=!V.s.includes(id);});
-  if(V.c){$("cardCopd").hidden=V.c!=="cardCopd";$("cardAsma").hidden=V.c!=="cardAsma";}
+  if(V.c){["cardCopd","cardAsma","cardOsas"].forEach(function(id){const e=$(id);if(e)e.hidden=V.c!==id;});}
   document.querySelectorAll("#chipsRow .chip").forEach(c=>{c.hidden=V.a!=="rep";});
   document.querySelectorAll("#areaSeg .segbtn").forEach(b=>b.classList.toggle("on",b.dataset.go===V.a));
   const nav=$("nav");nav.hidden=A.v.length<2;
@@ -280,13 +304,13 @@ function setView(v){
 }
 function init(){
   build();
-  Calc.mount($("calcoli"));Libreria.mountNotes($("note"));Libreria.mountMedia($("media"));Dnc.mount($("dnc"));
+  Osas.mount($("cardOsas"));Calc.mount($("calcoli"));Libreria.mountNotes($("note"));Libreria.mountMedia($("media"));Dnc.mount($("dnc"));
   const seg=document.createElement("div");seg.className="seg";seg.id="areaSeg";seg.setAttribute("role","group");seg.setAttribute("aria-label","Area");seg.style.cssText="margin:0;width:100%;max-width:560px";
   seg.innerHTML=Object.keys(AREAS).map(k=>`<button type="button" class="segbtn" data-go="${k}">${AREAS[k].l}</button>`).join("");
   const row=$("chipsRow");row.insertBefore(seg,row.firstChild);
   seg.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){const l=store.get("pneumo-last",{});setView(l[b.dataset.go]||AREAS[b.dataset.go].v[0]);window.scrollTo(0,0);}});
   $("nav").addEventListener("click",e=>{const a=e.target.closest("[data-view]");if(a){e.preventDefault();setView(a.dataset.view);window.scrollTo(0,0);}});
-  const upd=()=>{$("cpOut").innerHTML=copd();$("asOut").innerHTML=asthma();};
+  const upd=()=>{$("cpOut").innerHTML=copd();$("asOut").innerHTML=asthma();Osas.render();};
   const on=e=>{if(e.target.closest("#terapia"))renderTherapy();if(e.target.closest("#ambulatorio"))upd();if(e.target.closest("#polmonite"))Polmonite.render();if(e.target.id==="rq")renderRub();};
   document.addEventListener("input",on);document.addEventListener("change",on);
   $("rAdd").addEventListener("click",addRub);$("rExp").addEventListener("click",exportRub);
@@ -295,13 +319,14 @@ function init(){
   /* età: PaO2 attesa = 109 − 0,43 × età (± 4) e SpO2 attesa */
   const sat=p=>100/(1+23400/(p*p*p+150*p)),fm=x=>(Math.round(x*10)/10).toString().replace(".",",");
   $("in-fio2").insertAdjacentHTML("afterend",'<label for="in-age">Età (anni) · opzionale</label><input id="in-age" type="number" inputmode="decimal" step="1" min="1" max="110" placeholder="es. 60">');
-  $("oxAa").insertAdjacentHTML("afterend",'<div class="pf" id="ageLine"></div>');
+  $("oxBox").closest(".card").insertAdjacentHTML("afterend",'<div class="card reveal in" id="ageCard"><h2><span class="tag">Età</span> PaO2 attesa per età</h2><div class="formula">PaO2 attesa = 109 − 0,43 × età (± 4)</div><div class="result" id="ageBox"><div class="big" id="ageVal">—</div><div class="unit" id="ageUnit">mmHg</div><div class="status" id="ageStatus" aria-live="polite">Inserisci l’età</div><div class="pf" id="agePf"></div><div class="pf" id="ageAa"></div></div></div>');
   const ageSaved=store.get("pneumo-age",null);if(ageSaved)$("in-age").value=ageSaved;
-  function renderAge(){const el=$("ageLine");if(!el)return;const a=num("in-age");
-    if(a==null||a<=0){el.style.display="none";el.innerHTML="";return;}
-    const p=109-0.43*a,pa=state.inputs.pao2;let s=`PaO2 attesa per l’età: 109 − 0,43 × ${fm(a)} = <b>${fm(p)}</b> ± 4 mmHg · SpO2 attesa ≈ ${fm(sat(p))}%`;
-    if(pa!=null){const d=pa-p;s+=` · misurata ${fm(pa)}: ${Math.abs(d)<=4?"nell’atteso":d<0?"sotto l’atteso di "+fm(-d):"sopra l’atteso di "+fm(d)}`;}
-    el.style.display="flex";el.innerHTML=s;}
+  function renderAge(){const a=num("in-age"),pa=state.inputs.pao2,pf=$("agePf"),aa=$("ageAa");
+    if(a==null||a<=0){$("ageVal").textContent="—";$("ageUnit").textContent="mmHg";$("ageStatus").textContent="Inserisci l’età";pf.style.display="none";aa.style.display="none";return;}
+    const p=109-0.43*a;$("ageVal").textContent=fm(p);$("ageUnit").textContent="mmHg (± 4)";
+    $("ageStatus").textContent="Intervallo atteso "+fm(p-4)+"–"+fm(p+4)+" mmHg · SpO2 attesa ≈ "+fm(sat(p))+"%";
+    if(pa!=null){const d=pa-p,ok=Math.abs(d)<=4;pf.style.display="flex";pf.innerHTML="PaO2 misurata <b>"+fm(pa)+"</b> mmHg <span class='badge t-"+(ok?"ok":d<0?"warn":"info")+"'>"+(ok?"nell’atteso":d<0?"sotto l’atteso di "+fm(-d):"sopra l’atteso di "+fm(d))+"</span>";}else pf.style.display="none";
+    aa.style.display="flex";aa.innerHTML="Gradiente A-a atteso (aria ambiente) = <b>"+fm(a/4+4)+"</b> mmHg";}
   $("in-age").addEventListener("input",()=>{const v=num("in-age");store.set("pneumo-age",v==null?null:v);renderAge();});
   const base=renderClinical;renderClinical=function(){base.apply(this,arguments);try{renderTherapy();}catch(e){}try{renderAge();}catch(e){}};
   let v=store.get("pneumo-view","emogas");if(HASH[location.hash])v=HASH[location.hash];if(!VIEWS[v])v="emogas";

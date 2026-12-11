@@ -56,3 +56,7 @@ mark{background:rgba(250,200,60,.35);color:inherit;border-radius:3px;padding:0 1
 
 #abExpected .cmp{margin:8px 0 0;font-size:13px;line-height:1.45}#abExpected .cmpv{color:var(--mut);margin-top:2px}#abExpected .cmpm{margin-top:10px;font-weight:700}
 #ageLine{margin-top:6px;font-size:12.5px;flex-wrap:wrap;gap:4px}
+
+.qgrp{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--surface2)}
+.qh{font-weight:800;font-size:13px;margin-bottom:6px}.qgrp .src a{color:var(--teal);font-weight:700}
+#ageCard .result{margin-top:4px}
